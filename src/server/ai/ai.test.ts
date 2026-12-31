@@ -45,6 +45,17 @@ describe("askGroq", () => {
     expect(new Set(models).size).toBe(2);
   });
 
+  it("uses the second key for the check, or the main key if there is no second one", async () => {
+    const fetchSpy = stubReply({ choices: [{ message: { content: "{}" } }] });
+    const keyOf = (index: number) => new Headers(fetchSpy.mock.calls[index][1].headers).get("Authorization");
+    vi.stubEnv("GROQ_CHECK_API_KEY", "second-key");
+    await askGroq({ ...call, step: "read" });
+    await askGroq({ ...call, step: "check" });
+    vi.stubEnv("GROQ_CHECK_API_KEY", "");
+    await askGroq({ ...call, step: "check" });
+    expect([0, 1, 2].map(keyOf)).toEqual(["Bearer test-key", "Bearer second-key", "Bearer test-key"]);
+  });
+
   it("treats a rate limit and broken JSON as unavailable", async () => {
     stubReply({}, 429);
     await expect(askGroq(call)).rejects.toThrow("status 429");

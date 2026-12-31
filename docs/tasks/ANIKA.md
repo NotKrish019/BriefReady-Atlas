@@ -14,7 +14,7 @@ works when the AI does not.
 Claude Code. `askGroq` in `src/server/ai/groq.ts` is ready but has never made a real call, so that is your first test.
 
 ## Phase 1: Core (push by 31 Dec, 6 pm)
-- [ ] **1.1 First real call.** Send one small test through `askGroq` for both steps and confirm both models answer. In the
+- [x] **1.1 First real call.** Send one small test through `askGroq` for both steps and confirm both models answer. In the
   Groq console, note your real daily limit and tell the team.
 - [x] **1.2 Hide private details.** `maskPrivateDetails` hides emails and phone numbers, including Indian formats such as
   `+91 98765 43210`. The text must stay the same length. Prices and dates must not be hidden.

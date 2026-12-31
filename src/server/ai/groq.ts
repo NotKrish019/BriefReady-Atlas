@@ -3,9 +3,18 @@ import { AI_TIMEOUT_MS, AiUnavailableError, type JsonCall } from "./errors";
 
 const ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 
+/** Stops one answer using up the 8,000 tokens a minute that each model allows. */
+const MAX_ANSWER_TOKENS = 4000;
+
 const MODELS = {
   read: () => process.env.GROQ_READ_MODEL || "openai/gpt-oss-120b",
   check: () => process.env.GROQ_CHECK_MODEL || "openai/gpt-oss-20b",
+};
+
+/** Each call can have its own key. With only one key, both calls use it. */
+const KEYS = {
+  read: () => process.env.GROQ_API_KEY,
+  check: () => process.env.GROQ_CHECK_API_KEY || process.env.GROQ_API_KEY,
 };
 
 /**
@@ -14,7 +23,7 @@ const MODELS = {
  * `required` and `additionalProperties: false`. The caller validates the result.
  */
 export async function askGroq({ step, instructions, input, schema }: JsonCall): Promise<unknown> {
-  const apiKey = process.env.GROQ_API_KEY;
+  const apiKey = KEYS[step]();
   if (!apiKey) throw new AiUnavailableError("GROQ_API_KEY is not set");
 
   try {
@@ -23,6 +32,8 @@ export async function askGroq({ step, instructions, input, schema }: JsonCall): 
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: MODELS[step](),
+        temperature: 0,
+        max_completion_tokens: MAX_ANSWER_TOKENS,
         messages: [
           { role: "system", content: instructions },
           { role: "user", content: input },
