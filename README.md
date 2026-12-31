@@ -32,7 +32,7 @@
 </p>
 
 > [!NOTE]
-> **Status &middot; 31 December 2026:** Every screen, the animated Welcome experience, dual-model Groq analysis, quote verification, and all deterministic rules are built and connected. **522 automated tests pass** (`typecheck`, `test`, `lint`, and `next build` all green), and the app runs end-to-end with real Groq AI locally. *Not yet deployed or tested with external users.*
+> **Status &middot; 31 December 2026:** Every screen, the animated Welcome experience, dual-model Groq analysis, quote verification, and all deterministic rules are built and connected. **522 automated tests pass** (`typecheck`, `test`, `lint`, and `next build` all green), and the app runs end-to-end with real Groq AI locally. **Live site:** https://briefready-self-omega.vercel.app (the AI keys are not added there yet, so it shows the rule-based review). *Not yet tested with external users.*
 
 ---
 
