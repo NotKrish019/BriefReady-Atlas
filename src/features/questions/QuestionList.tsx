@@ -7,5 +7,5 @@ export interface QuestionListProps {
 }
 
 export function QuestionList(_props: QuestionListProps) {
-  return <Placeholder title="QuestionList" owner="Janis" />;
+  return <Placeholder title="QuestionList" owner="Swastik" />;
 }

@@ -7,5 +7,5 @@ export interface BriefEditorProps {
 }
 
 export function BriefEditor(_props: BriefEditorProps) {
-  return <Placeholder title="BriefEditor" owner="Janis" />;
+  return <Placeholder title="BriefEditor" owner="Swastik" />;
 }

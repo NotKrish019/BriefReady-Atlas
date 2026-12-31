@@ -7,7 +7,7 @@ works when the AI does not.
 |---|---|
 | **Your folders** | `src/server`, `src/app/api` |
 | **Do not edit** | Anything else. You may read everything |
-| **You depend on** | Swastik's decision lists and `labelPoints`. Until they are pushed, test your own parts separately |
+| **You depend on** | Janis's decision lists and `labelPoints`. Until they are pushed, test your own parts separately |
 | **Waiting on you** | Krish needs `/api/analyse` |
 
 **Your key:** copy `.env.example` to `.env.local` and paste your Groq key after `GROQ_API_KEY=`. Never paste it into
@@ -45,7 +45,7 @@ Check everything the AI returns before using it: unknown ids, wrong types and in
 - [ ] **3.1 Accuracy.** Run at least 10 messages with private details removed. Record how many Confirmed points have a
   correct quote. The target is 100%, and you report the real number.
 - [ ] **3.2 Check the logs.** No message, quote or key may appear in them.
-- [ ] **3.3 Test Swastik's work:** labels, blind spots and Safe Start on five messages.
+- [ ] **3.3 Test Janis's work:** labels, blind spots and Safe Start on five messages.
 - [ ] **3.4 Write half a page** on the two AI calls, privacy and the fallback, and give it to Janis.
 
 ## Prompt for each task

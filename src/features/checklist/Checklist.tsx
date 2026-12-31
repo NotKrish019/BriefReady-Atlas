@@ -7,5 +7,5 @@ export interface ChecklistProps {
 }
 
 export function Checklist(_props: ChecklistProps) {
-  return <Placeholder title="Checklist" owner="Janis" />;
+  return <Placeholder title="Checklist" owner="Swastik" />;
 }

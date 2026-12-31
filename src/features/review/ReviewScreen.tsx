@@ -9,5 +9,5 @@ export interface ReviewScreenProps {
 }
 
 export function ReviewScreen(_props: ReviewScreenProps) {
-  return <Placeholder title="ReviewScreen" owner="Janis" />;
+  return <Placeholder title="ReviewScreen" owner="Swastik" />;
 }

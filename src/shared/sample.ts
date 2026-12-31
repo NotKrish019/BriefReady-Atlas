@@ -1,6 +1,6 @@
 import type {
   AnalyseResponse, BriefField, ChecklistItem, ClientQuestion, CommitAnswer,
-  Decision, Quote, ReplyResponse, Source,
+  Decision, Mismatch, Quote, ReplyResponse, Source,
 } from "./types";
 
 /**
@@ -165,3 +165,9 @@ export const SAMPLE_REPLY_RESULT: ReplyResponse = {
     { id: "r3", label: "Deadline", decisionId: "deadline", status: "confirmed", kind: "date", statement: "No fixed date", quote: quote("No fixed date", "reply") },
   ],
 };
+
+export const SAMPLE_MISMATCHES: Mismatch[] = [
+  { decisionId: "ordering", outcome: "differs", certainty: "guessing", quote: quote("just send us an enquiry", "reply") },
+  { decisionId: "photo-supplier", outcome: "differs", certainty: "sure", quote: quote("Can you arrange the photos?", "reply") },
+  { decisionId: "deadline", outcome: "differs", certainty: "guessing", quote: quote("No fixed date", "reply") },
+];

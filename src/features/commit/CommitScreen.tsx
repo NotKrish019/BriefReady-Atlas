@@ -8,5 +8,5 @@ export interface CommitScreenProps {
 }
 
 export function CommitScreen(_props: CommitScreenProps) {
-  return <Placeholder title="CommitScreen" owner="Krish" />;
+  return <Placeholder title="CommitScreen" owner="Swastik" />;
 }

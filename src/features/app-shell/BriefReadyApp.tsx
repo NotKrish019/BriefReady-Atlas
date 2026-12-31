@@ -9,7 +9,7 @@ import { RevealScreen } from "@/features/reveal/RevealScreen";
 import { ReviewScreen } from "@/features/review/ReviewScreen";
 import {
   SAMPLE_ANALYSIS, SAMPLE_BRIEF, SAMPLE_CHECKLIST, SAMPLE_COMMIT_ANSWERS, SAMPLE_MESSAGE,
-  SAMPLE_QUESTIONS,
+  SAMPLE_MISMATCHES, SAMPLE_QUESTIONS,
 } from "@/shared/sample";
 
 const ignore = () => {};
@@ -24,11 +24,18 @@ export function BriefReadyApp() {
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
       <h1 className="text-2xl font-bold">BriefReady</h1>
       <p>Phase 0 build, showing sample data only.</p>
-      <PasteScreen onSubmit={ignore} />
+      <PasteScreen busy={false} error={null} onSubmit={ignore} />
       <CommitScreen decisions={decisions} onDone={ignore} />
       <ReviewScreen message={SAMPLE_MESSAGE} mode={mode} points={points} />
       <QuestionList questions={SAMPLE_QUESTIONS} onChange={ignore} />
-      <RevealScreen message={SAMPLE_MESSAGE} decisions={decisions} answers={SAMPLE_COMMIT_ANSWERS} onReply={ignore} />
+      <RevealScreen
+        decisions={decisions}
+        answers={SAMPLE_COMMIT_ANSWERS}
+        busy={false}
+        error={null}
+        mismatches={SAMPLE_MISMATCHES}
+        onSubmitReply={ignore}
+      />
       <BriefEditor fields={SAMPLE_BRIEF} onChange={ignore} />
       <Checklist items={SAMPLE_CHECKLIST} onChange={ignore} />
     </main>

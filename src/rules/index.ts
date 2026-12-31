@@ -12,12 +12,12 @@ import type {
 
 /** Used when the AI is unavailable. Returns "other" when unsure. */
 export function detectProjectType(_text: string): ProjectType {
-  return notBuilt("Swastik", "detectProjectType");
+  return notBuilt("Janis", "detectProjectType");
 }
 
 /** Exact positions of words with no fixed meaning, such as "modern" or "ASAP". */
 export function findVagueWords(_text: string, _source: Source): Quote[] {
-  return notBuilt("Swastik", "findVagueWords");
+  return notBuilt("Janis", "findVagueWords");
 }
 
 /**
@@ -28,7 +28,7 @@ export function findVagueWords(_text: string, _source: Source): Quote[] {
 export function labelPoints(
   _text: string, _source: Source, _points: MatchedPoint[], _checks: QuoteCheck[], _decisions: Decision[],
 ): ReviewPoint[] {
-  return notBuilt("Swastik", "labelPoints");
+  return notBuilt("Janis", "labelPoints");
 }
 
 /**
@@ -36,27 +36,27 @@ export function labelPoints(
  * reopen a decision. A Missing point from the reply never replaces anything.
  */
 export function mergeReply(_current: ReviewPoint[], _fromReply: ReviewPoint[]): ReviewPoint[] {
-  return notBuilt("Swastik", "mergeReply");
+  return notBuilt("Janis", "mergeReply");
 }
 
 /** Blind Spot Check, Table 4. An Unclear point counts as "the client said it". */
 export function sortAnswers(_points: ReviewPoint[], _answers: CommitAnswer[]): SortedAnswer[] {
-  return notBuilt("Swastik", "sortAnswers");
+  return notBuilt("Janis", "sortAnswers");
 }
 
 /** Up to MAX_QUESTIONS, blind spots first, then by impact. */
 export function pickQuestions(
   _points: ReviewPoint[], _decisions: Decision[], _sorted: SortedAnswer[],
 ): ClientQuestion[] {
-  return notBuilt("Swastik", "pickQuestions");
+  return notBuilt("Janis", "pickQuestions");
 }
 
 /** Main rule: takes client points only. Never add the freelancer's answers here. */
 export function buildBrief(_points: ReviewPoint[], _decisions: Decision[]): BriefField[] {
-  return notBuilt("Swastik", "buildBrief");
+  return notBuilt("Janis", "buildBrief");
 }
 
 /** Safe Start. Takes client points only, like buildBrief. */
 export function buildChecklist(_points: ReviewPoint[], _decisions: Decision[]): ChecklistItem[] {
-  return notBuilt("Swastik", "buildChecklist");
+  return notBuilt("Janis", "buildChecklist");
 }
