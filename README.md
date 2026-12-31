@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="BriefReady: keep the AI's guesses out of the brief" width="100%">
+  <img src="docs/assets/banner.svg?v=2" alt="BriefReady: keep the AI's guesses out of the brief" width="100%">
 </p>
 
 <h3 align="center">
@@ -125,7 +125,7 @@ Designed **mobile-first** with tactile cartoon visuals, smooth spring animations
 ## Why you can trust a label
 
 <p align="center">
-  <img src="docs/assets/trust-pipeline.svg" alt="BriefReady dual-model and deterministic code guard pipeline" width="100%">
+  <img src="docs/assets/trust-pipeline.svg?v=2" alt="BriefReady dual-model and deterministic code guard pipeline" width="100%">
 </p>
 
 - **Zero invented quotes:** Code searches the client&rsquo;s real text for every quote returned by the AI. No exact match means the point is dropped before labelling.
