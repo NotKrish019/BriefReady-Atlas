@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="BriefReady anti-hallucination pipeline: mask personal details, read with gpt-oss-120b, match exact quotes in code, check quotes with gpt-oss-20b, apply deterministic rules.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 284" width="1200" height="284" role="img" aria-label="BriefReady anti-hallucination pipeline: mask personal details, read with gpt-oss-120b, match exact quotes in code, check quotes with gpt-oss-20b, apply deterministic rules.">
   <defs>
     <style>
       .t { font-family: "Fredoka", "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0d1420; }
@@ -9,7 +9,7 @@
   </defs>
 
   <!-- Outer cartoon stage -->
-  <rect x="0" y="0" width="1200" height="320" rx="28" fill="#eaf8ff" stroke="#0d1420" stroke-width="3"/>
+  <rect x="0" y="0" width="1200" height="284" rx="28" fill="#eaf8ff" stroke="#0d1420" stroke-width="3"/>
 
   <!-- Subtle sky header strip -->
   <path d="M28 0H1172A28 28 0 0 1 1200 28V68H0V28A28 28 0 0 1 28 0Z" fill="#3ec5fe"/>
@@ -85,9 +85,4 @@
     <text x="16" y="111" class="t b">Both firm =&gt; Confirmed.</text>
     <text x="16" y="130" class="t b">Never seen =&gt; Missing.</text>
   </g>
-
-  <!-- Bottom note pill -->
-  <text x="600" y="293" text-anchor="middle" class="t" font-size="13.5" font-weight="700" fill="#4d5b66">
-    If either AI call is unavailable, BriefReady falls back cleanly to rules-only checks with zero Confirmed points.
-  </text>
 </svg>
