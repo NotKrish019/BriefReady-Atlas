@@ -60,3 +60,6 @@ Why the freelancer's answers never leave the browser, and how the app moves from
 - 1.1 and 1.6: see [docs/krish/DEPLOY.md](../krish/DEPLOY.md). Nothing has been pushed.
 - 3.1: see [docs/krish/USER-TESTS.md](../krish/USER-TESTS.md). Messages for the team are in [docs/krish/MESSAGES.md](../krish/MESSAGES.md).
 - To see the whole flow before the merge: `npm run dev`, then open http://localhost:3000/?sample=1
+
+**31 December:** Anika's server and Swastik's screens are merged and connected, and the flow was clicked through
+with sample data. Janis's rules are not pushed, so nothing has run with real parts yet.

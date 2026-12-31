@@ -1,7 +1,6 @@
-/* Plain styles for Krish's screens until Swastik's shared look is ready. */
-export const card = "flex flex-col gap-3 rounded-lg border border-current/30 p-4";
-export const button =
-  "min-h-11 cursor-pointer rounded-md border border-current/50 px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-50";
-export const primary = `${button} bg-foreground text-background`;
-export const textBox = "w-full rounded-md border border-current/50 bg-transparent p-3";
-export const alert = "rounded-md border-2 border-red-600 p-3";
+/* Krish's screens, in the shared look from globals.css. Buttons use components/ui/Button. */
+export const column = "mx-auto flex w-full max-w-3xl flex-col gap-4 px-5 py-4";
+export const card = "flex flex-col gap-3 rounded-card border-[2.5px] border-foreground bg-surface p-5";
+export const textBox = "w-full rounded-control border-[2.5px] border-control bg-surface p-3";
+export const alert = "rounded-card border-[2.5px] border-danger bg-surface p-3";
+export const quiet = "min-h-11 cursor-pointer self-center font-bold underline";

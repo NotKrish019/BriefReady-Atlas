@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { alert, button, card, primary, textBox } from "@/features/app-shell/styles";
+import { Button } from "@/components/ui/Button";
+import art from "@/components/ui/illustrations/paste.webp";
+import { ScreenFrame } from "@/components/ui/ScreenFrame";
+import { alert, card, textBox } from "@/features/app-shell/styles";
 import { MAX_MESSAGE_LENGTH } from "@/shared/limits";
 import { SAMPLE_MESSAGE } from "@/shared/sample";
 
@@ -22,8 +25,15 @@ export function PasteScreen({ busy, error, initialMessage = "", onSubmit }: Past
   const over = Math.max(0, message.length - MAX_MESSAGE_LENGTH);
 
   return (
+    <ScreenFrame
+      step="Paste"
+      title="What did your client send?"
+      intro="We will show what they said, what is unclear and what is missing."
+      illustration={art}
+      icon="clipboard"
+    >
     <form
-      className={card}
+      className={`${card} mx-auto max-w-2xl`}
       onSubmit={(event) => {
         event.preventDefault();
         // Sent exactly as typed: quote positions must fit this same text.
@@ -61,16 +71,17 @@ export function PasteScreen({ busy, error, initialMessage = "", onSubmit }: Past
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" className={primary} disabled={busy || empty || over > 0}>
+        <Button type="submit" disabled={busy || empty || over > 0}>
           {busy ? "Reading the message…" : "Review"}
-        </button>
-        <button type="button" className={button} disabled={busy} onClick={() => setMessage(SAMPLE_MESSAGE)}>
+        </Button>
+        <Button variant="secondary" disabled={busy} onClick={() => setMessage(SAMPLE_MESSAGE)}>
           Try a sample
-        </button>
+        </Button>
       </div>
       <p role="status" className="sr-only">
         {busy ? "Reading the message" : ""}
       </p>
     </form>
+    </ScreenFrame>
   );
 }

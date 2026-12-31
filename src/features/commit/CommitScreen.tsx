@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { alert, button, card, primary } from "@/features/app-shell/styles";
+import { useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
+import art from "@/components/ui/illustrations/commit.webp";
+import { ScreenFrame } from "@/components/ui/ScreenFrame";
+import { alert, card } from "@/features/app-shell/styles";
 import type { CommitAnswer, Decision } from "@/shared/types";
 import { toAnswers, unfinished, type Picks } from "./answers";
 
@@ -14,6 +17,20 @@ export interface CommitScreenProps {
 const choice =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-current/40 px-3 py-2 has-checked:border-2 has-checked:border-current has-checked:font-semibold";
 
+function Frame({ children }: { children: ReactNode }) {
+  return (
+    <ScreenFrame
+      step="Commit"
+      title="Make your guess first"
+      intro="Answer before you see the review. You can skip any of it."
+      illustration={art}
+      icon="lock"
+    >
+      <div className="mx-auto max-w-2xl">{children}</div>
+    </ScreenFrame>
+  );
+}
+
 export function CommitScreen({ decisions, onDone }: CommitScreenProps) {
   const [picks, setPicks] = useState<Picks>({});
   const [warned, setWarned] = useState(false);
@@ -21,12 +38,12 @@ export function CommitScreen({ decisions, onDone }: CommitScreenProps) {
 
   if (decisions.length === 0) {
     return (
-      <section className={card}>
-        <p>There is nothing to answer for this message.</p>
-        <button type="button" className={primary} onClick={() => onDone([])}>
-          Show the review
-        </button>
-      </section>
+      <Frame>
+        <section className={card}>
+          <p>There is nothing to answer for this message.</p>
+          <Button onClick={() => onDone([])}>Show the review</Button>
+        </section>
+      </Frame>
     );
   }
 
@@ -37,6 +54,7 @@ export function CommitScreen({ decisions, onDone }: CommitScreenProps) {
   };
 
   return (
+    <Frame>
     <form
       className="flex flex-col gap-4"
       onSubmit={(event) => {
@@ -85,9 +103,9 @@ export function CommitScreen({ decisions, onDone }: CommitScreenProps) {
                     {certainty === "sure" ? "Sure" : "Guessing"}
                   </label>
                 ))}
-                <button type="button" className={button} onClick={() => skip(decision.id)}>
+                <Button variant="secondary" onClick={() => skip(decision.id)}>
                   Skip this one
-                </button>
+                </Button>
               </div>
             )}
           </fieldset>
@@ -100,13 +118,12 @@ export function CommitScreen({ decisions, onDone }: CommitScreenProps) {
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" className={primary}>
-          Show the review
-        </button>
-        <button type="button" className={button} onClick={() => onDone([])}>
+        <Button type="submit">Show the review</Button>
+        <Button variant="secondary" onClick={() => onDone([])}>
           Skip this step
-        </button>
+        </Button>
       </div>
     </form>
+    </Frame>
   );
 }

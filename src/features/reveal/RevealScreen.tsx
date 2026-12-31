@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { alert, button, card, primary, textBox } from "@/features/app-shell/styles";
+import { Button } from "@/components/ui/Button";
+import art from "@/components/ui/illustrations/reveal.webp";
+import { ScreenFrame } from "@/components/ui/ScreenFrame";
+import { alert, card, textBox } from "@/features/app-shell/styles";
 import { MAX_MESSAGE_LENGTH } from "@/shared/limits";
 import { SAMPLE_REPLY } from "@/shared/sample";
 import type { CommitAnswer, Decision, Mismatch, ReviewMode, ReviewPoint } from "@/shared/types";
@@ -41,7 +44,14 @@ export function RevealScreen(props: RevealScreenProps) {
   const wrongSure = (m: Mismatch) => m.outcome === "differs" && m.certainty === "sure";
 
   return (
-    <div className="flex flex-col gap-4">
+    <ScreenFrame
+      step="Reveal"
+      title="Were you right?"
+      intro="Paste your client's reply to compare it with your guesses."
+      illustration={art}
+      icon="swap"
+    >
+    <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <form
         className={card}
         onSubmit={(event) => {
@@ -76,13 +86,13 @@ export function RevealScreen(props: RevealScreenProps) {
           </p>
         )}
         <div className="flex flex-wrap gap-2">
-          <button type="submit" className={primary} disabled={busy || empty || over > 0}>
+          <Button type="submit" disabled={busy || empty || over > 0}>
             {busy ? "Reading the reply…" : "Compare"}
-          </button>
+          </Button>
           {props.offerSample && (
-            <button type="button" className={button} disabled={busy} onClick={() => setReply(SAMPLE_REPLY)}>
+            <Button variant="secondary" disabled={busy} onClick={() => setReply(SAMPLE_REPLY)}>
               Use the sample reply
-            </button>
+            </Button>
           )}
         </div>
       </form>
@@ -112,7 +122,7 @@ export function RevealScreen(props: RevealScreenProps) {
                 : undefined;
             const theirs = settled?.status === "confirmed" ? settled.quote : mismatch.quote;
             return (
-              <article key={mismatch.decisionId} className={`${card} ${wrongSure(mismatch) ? "border-4 border-red-600" : ""}`}>
+              <article key={mismatch.decisionId} className={`${card} ${wrongSure(mismatch) ? "border-[5px]! border-danger!" : ""}`}>
                 <h3 className="font-semibold">{decision.label}</h3>
                 <p className="font-semibold">
                   {wrongSure(mismatch)
@@ -145,5 +155,6 @@ export function RevealScreen(props: RevealScreenProps) {
         </p>
       )}
     </div>
+    </ScreenFrame>
   );
 }

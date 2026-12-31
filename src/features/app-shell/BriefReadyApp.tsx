@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Button } from "@/components/ui/Button";
+import { displayFont } from "@/components/ui/font";
+import { TopBar } from "@/components/ui/TopBar";
 import { BriefEditor } from "@/features/brief/BriefEditor";
 import { Checklist } from "@/features/checklist/Checklist";
 import { CommitScreen } from "@/features/commit/CommitScreen";
@@ -14,7 +17,7 @@ import { canOpen, commitDecisions, type Step } from "./flow";
 import { keepBriefEdits, keepChecklistEdits } from "./keep-edits";
 import { liveServices, sampleServices } from "./services";
 import { countRecord, createStore, recordMismatches, type Store } from "./store";
-import { alert, button, card, primary } from "./styles";
+import { alert, card, column, quiet } from "./styles";
 
 const liveStore = createStore("briefready:v1", () => window.localStorage);
 const sampleStore = createStore("briefready:sample:v1", () => window.localStorage);
@@ -46,10 +49,12 @@ export function BriefReadyApp() {
   }, [store]);
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
-      <h1 className="text-2xl font-bold">BriefReady</h1>
-      {sample && <p className={alert}>Sample data mode: invented results, not an AI reading.</p>}
-      {saved ? <Flow store={store} saved={saved} sample={sample} /> : <p>Loading…</p>}
+    <main className={`${displayFont.className} flex w-full flex-1 flex-col`}>
+      {saved ? (
+        <Flow store={store} saved={saved} sample={sample} />
+      ) : (
+        <p className={column}>Loading…</p>
+      )}
     </main>
   );
 }
@@ -63,7 +68,7 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   // Bumped by each new request and by delete, so a late answer is ignored.
   const request = useRef(0);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const screen = useRef<HTMLDivElement>(null);
   const deleteButton = useRef<HTMLButtonElement>(null);
   const cancelled = useRef(false);
   const shown = useRef<Step | null>(null);
@@ -89,7 +94,11 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
       // Commit closes once done, so the review takes its place in history.
       if (shown.current === "commit" && step === "review") window.history.replaceState({ step }, "");
       else if (window.history.state?.step !== step) window.history.pushState({ step }, "");
-      heading.current?.focus();
+      const heading = screen.current?.querySelector("h2");
+      heading?.setAttribute("tabindex", "-1");
+      // Focused for screen readers. A heading is not a control, so it needs no ring.
+      heading?.style.setProperty("outline", "none");
+      heading?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
     shown.current = step;
@@ -162,32 +171,19 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
 
   const index = STEPS.findIndex((s) => s.step === step);
   const next = STEPS.slice(index + 1).find((s) => canOpen(project, s.step));
+  const previous = STEPS.slice(0, index).findLast((s) => canOpen(project, s.step));
+  const reviewMode =
+    project.replyPoints && project.reveal?.mode === "rules-only" ? "rules-only" : (analysis?.mode ?? "ai");
   const missing = <p className={alert}>This part could not be worked out yet.</p>;
 
   return (
     <>
-      <nav aria-label="Steps">
-        <ol className="flex flex-wrap gap-2">
-          {STEPS.filter((s) => s.step !== "commit" || !project.committed).map((s) => (
-            <li key={s.step}>
-              <button
-                type="button"
-                className={s.step === step ? primary : button}
-                aria-current={s.step === step ? "step" : undefined}
-                disabled={!canOpen(project, s.step)}
-                onClick={() => go(s.step)}
-              >
-                {s.title}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      <TopBar steps={STEPS.map((s) => s.title)} current={index} />
+      {sample && (
+        <p className={`${alert} mx-4 mt-3`}>Sample data mode: invented results, not an AI reading.</p>
+      )}
 
-      <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold">
-        {STEPS[index].title}
-      </h2>
-
+      <div ref={screen}>
       {step === "paste" && (
         <PasteScreen key={project.message} busy={busy} error={error} initialMessage={project.message} onSubmit={analyse} />
       )}
@@ -201,7 +197,7 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
       {step === "review" && analysis && points && (
         <ReviewScreen
           message={project.message}
-          mode={project.replyPoints && project.reveal?.mode === "rules-only" ? "rules-only" : analysis.mode}
+          mode={reviewMode}
           points={points}
         />
       )}
@@ -210,6 +206,7 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
           <QuestionList
             questions={(project.questions ?? outputs?.questions)!}
             onChange={(questions) => store.dispatch({ type: "questions", questions })}
+            mode={reviewMode}
           />
         ) : (
           missing
@@ -243,6 +240,7 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
             <Checklist
               items={keepChecklistEdits(outputs.checklist, project.checklist)}
               onChange={(checklist) => store.dispatch({ type: "checklist", checklist })}
+              decisions={analysis?.decisions}
             />
           ) : (
             missing
@@ -250,11 +248,19 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
         </>
       )}
 
-      {next && step !== "paste" && step !== "commit" && (
-        <button type="button" className={primary} onClick={() => go(next.step)}>
-          Next: {next.title}
-        </button>
-      )}
+      </div>
+
+      <div className={column}>
+        <div className="flex flex-wrap justify-between gap-3">
+          {previous && (
+            <Button variant="secondary" onClick={() => go(previous.step)}>
+              Back: {previous.title}
+            </Button>
+          )}
+          {next && step !== "paste" && step !== "commit" && (
+            <Button onClick={() => go(next.step)}>Next: {next.title}</Button>
+          )}
+        </div>
 
       {analysis && (
         <div className={card}>
@@ -264,30 +270,30 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
                 Delete the saved project and private record from this browser? This cannot be undone.
               </p>
               <div className="flex flex-wrap gap-2">
-                <button type="button" className={primary} onClick={deleteEverything}>
+                <Button variant="danger" onClick={deleteEverything}>
                   Yes, delete
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="secondary"
                   autoFocus
                   aria-describedby="delete-warning"
-                  className={button}
                   onClick={() => {
                     cancelled.current = true;
                     setConfirmingDelete(false);
                   }}
                 >
                   Cancel
-                </button>
+                </Button>
               </div>
             </>
           ) : (
-            <button ref={deleteButton} type="button" className={button} onClick={() => setConfirmingDelete(true)}>
+            <button ref={deleteButton} type="button" className={quiet} onClick={() => setConfirmingDelete(true)}>
               Delete everything
             </button>
           )}
         </div>
       )}
+      </div>
     </>
   );
 }
