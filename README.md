@@ -2,102 +2,156 @@
   <img src="docs/assets/banner.svg" alt="BriefReady: keep the AI's guesses out of the brief" width="100%">
 </p>
 
+<h3 align="center">
+  Keep the AI&rsquo;s guesses out of the brief. Catch yours too.
+</h3>
+
 <p align="center">
-  <b>Paste a client's message. Get a brief that separates what they said from what you assumed.</b>
+  Paste a client&rsquo;s message and get an editable brief where every point is <b>Confirmed</b>, <b>Unclear</b>, or <b>Missing</b> &mdash; with exact quotes, blind-spot detection, and a Safe Start checklist.
 </p>
 
 <p align="center">
-  <a href="#the-problem">Problem</a> ·
-  <a href="#what-makes-it-different">Features</a> ·
-  <a href="#user-flow">User flow</a> ·
-  <a href="#system-architecture">Architecture</a> ·
-  <a href="#why-you-can-trust-a-label">Trust</a> ·
-  <a href="#privacy">Privacy</a> ·
-  <a href="#run-it">Run it</a>
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-0D1420?style=flat-square&logo=nextdotjs&logoColor=white">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-3EC5FE?style=flat-square&logo=react&logoColor=0D1420">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-0D1420?style=flat-square&logo=typescript&logoColor=FFE14D">
+  <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS-4-3EC5FE?style=flat-square&logo=tailwindcss&logoColor=0D1420">
+  <img alt="Groq Dual-Model" src="https://img.shields.io/badge/Groq-Dual--Model-FFE14D?style=flat-square">
+  <img alt="522 Tests Passing" src="https://img.shields.io/badge/Vitest-522_Passing-7FE3AB?style=flat-square&logo=vitest&logoColor=0D1420">
+  <img alt="Zero Accounts" src="https://img.shields.io/badge/Privacy-Zero_Accounts-FD6093?style=flat-square">
+</p>
+
+<p align="center">
+  <a href="#the-problem"><b>Problem</b></a> &nbsp;&middot;&nbsp;
+  <a href="#the-experience"><b>Screens</b></a> &nbsp;&middot;&nbsp;
+  <a href="#what-makes-it-different"><b>Features</b></a> &nbsp;&middot;&nbsp;
+  <a href="#why-you-can-trust-a-label"><b>Trust</b></a> &nbsp;&middot;&nbsp;
+  <a href="#system-architecture"><b>Architecture</b></a> &nbsp;&middot;&nbsp;
+  <a href="#privacy"><b>Privacy</b></a> &nbsp;&middot;&nbsp;
+  <a href="#testing"><b>Testing</b></a> &nbsp;&middot;&nbsp;
+  <a href="#run-it"><b>Run it</b></a>
 </p>
 
 > [!NOTE]
-> **Status, 31 December 2026:** all parts are built and connected, and the automated tests pass. The app has been
-> run with the real AI on a local machine, from pasting a message to the start plan. It is not deployed.
+> **Status &middot; 31 December 2026:** Every screen, the animated Welcome experience, dual-model Groq analysis with round-robin key rotation, quote verification, and all deterministic rules are built and connected. **522 automated tests pass** (`typecheck`, `test`, `lint`, and `next build` all green), and the app runs end-to-end with real Groq AI locally. *Not yet deployed or tested with external users.*
+
+---
 
 ## The problem
 
-A client writes: *"I want a modern website for my bakery. ASAP."*
+A client writes:
 
-You already picture the colours, the pages and the deadline. So does an AI summariser. **None of that came from the
-client.** The guesses slip into the brief, the work starts, and the disagreement arrives after it is built.
+> *"I want a modern website for my bakery. ASAP."*
 
-| The message says | What gets assumed | What BriefReady does |
+You already picture the colours, the pages, and the deadline. So does a normal AI summariser. **None of that came from the client.** The guesses slip into the brief, work begins, and the disagreement hits after it is built.
+
+| The message says | What usually gets assumed | What BriefReady does |
 |---|---|---|
-| "modern" | a style | Marks it **Unclear**, with the quote |
-| "ASAP" | a date | Marks it **Unclear** and asks for one |
-| nothing about photos | "the client has photos" | Marks it **Missing** and writes the question |
+| `"modern"` | A specific visual style | Marks it **Unclear**, highlighting their exact words |
+| `"ASAP"` | A firm delivery date | Marks it **Unclear** and asks for a real date |
+| *(nothing about photos)* | "The client has photos ready" | Marks it **Missing** and puts the question in your ask list |
+
+---
+
+## The experience
+
+Designed **mobile-first** with tactile cartoon visuals, smooth spring animations, an interactive mascot logo (eyes track your pointer and blink while reading), and a full desktop layout. **No login. No database. Everything stays in your browser.**
+
+<table align="center">
+  <tr>
+    <td align="center" width="25%">
+      <img src="src/components/ui/illustrations/paste.webp" width="130" alt="Paste screen illustration"><br>
+      <b>1 &middot; Paste</b><br>
+      <sub>Drop the message. Groq is named clearly before sending.</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="src/components/ui/illustrations/commit.webp" width="130" alt="Commit screen illustration"><br>
+      <b>2 &middot; Commit</b><br>
+      <sub>Optional: guess up to 6 answers &amp; mark <i>Sure</i> or <i>Guessing</i>.</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="src/components/ui/illustrations/review.webp" width="130" alt="Review screen illustration"><br>
+      <b>3 &middot; Review</b><br>
+      <sub>Tap a point card to highlight the exact words in the message.</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="src/components/ui/illustrations/questions.webp" width="130" alt="Questions screen illustration"><br>
+      <b>4 &middot; Ask</b><br>
+      <sub>Up to 3 editable questions, blind spots first. One-tap copy.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <img src="src/components/ui/illustrations/reveal.webp" width="130" alt="Reveal screen illustration"><br>
+      <b>5 &middot; Reveal</b><br>
+      <sub>Paste the client&rsquo;s reply to catch where <i>Sure</i> guesses failed.</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="src/components/ui/illustrations/brief.webp" width="130" alt="Brief screen illustration"><br>
+      <b>6 &middot; Brief</b><br>
+      <sub>Editable brief keeping client quotes &amp; <i>Your edit</i> clearly apart.</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="src/components/ui/illustrations/checklist.webp" width="130" alt="Checklist screen illustration"><br>
+      <b>7 &middot; Start</b><br>
+      <sub>Tasks split into <b>Start now</b> and <b>Wait</b> with exact blockers.</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="src/components/ui/illustrations/logo.webp" width="110" alt="BriefReady mascot logo"><br>
+      <b>Welcome</b><br>
+      <sub>Animated mascot intro, <i>Fredoka</i> wordmark &amp; zero-friction launch.</sub>
+    </td>
+  </tr>
+</table>
+
+---
 
 ## What makes it different
 
-| | What it does |
+| Feature | Why it matters |
 |---|---|
-| 🎯 **Blind Spot Check** | You guess the answers before seeing the review and say whether you are sure. Anything you were sure of that the client never said is asked first. |
-| 🔍 **Mismatch Reveal** | Paste the client's reply and see where your guesses were wrong. A private record shows which topics catch you out. |
-| 🚦 **Safe Start** | A checklist split into what you can start now and what has to wait, and on which answer. |
+| **Blind Spot Check** | Commit to your assumptions *before* seeing the review. Anything you marked **Sure** that the client never actually said jumps straight to the top of your question list. |
+| **Mismatch Reveal** | Paste the client&rsquo;s reply and see side-by-side where you were confident and wrong. A private browser-only record tracks which categories catch you out most. |
+| **Safe Start Checklist** | Separates work you can safely begin **today** from work that depends on an unanswered decision &mdash; naming the exact client answer each waiting task needs. |
+| **Three Distinct Voices** | Client quotes appear in **serif on yellow highlight**, your edits appear in **blue marked &ldquo;Your edit&rdquo;**, and open items sit inside **dashed borders marked &ldquo;To be confirmed&rdquo;**. |
 
 ### Six rules the product never breaks
 
-1. Only the client's words can make a point Confirmed.
-2. Your own guesses never enter the brief or checklist, and never change a label.
-3. AI reads text. **Code** decides labels, blind spots, question order and Safe Start.
+1. Only the client&rsquo;s exact words can make a point **Confirmed**.
+2. Your own guesses **never** enter the brief or checklist, and never change a label.
+3. AI reads text. **Deterministic code** decides labels, blind spots, question order, and Safe Start.
 4. AI may choose what to ask about, but never supplies the answer.
-5. Anything unresolved says "To be confirmed".
+5. Anything unresolved says **&ldquo;To be confirmed&rdquo;**.
 6. BriefReady never contacts your client.
 
-## User flow
+---
+
+## Why you can trust a label
+
+<p align="center">
+  <img src="docs/assets/trust-pipeline.svg" alt="BriefReady dual-model and deterministic code guard pipeline" width="100%">
+</p>
+
+- **Zero invented quotes:** Code searches the client&rsquo;s real text for every quote returned by the AI. No exact match means the point is dropped before labelling.
+- **Independent second opinion:** A second model (`openai/gpt-oss-20b`) sees **only the quotes** &mdash; never the first model&rsquo;s reasoning &mdash; and classifies each quote as `firm`, `vague`, or `none`.
+- **Safe failure &amp; key rotation:** Supports comma-separated Groq key pools (`GROQ_API_KEYS` / `GROQ_CHECK_API_KEYS`) with round-robin rotation and instant failover on `429`. If every key fails, pure rules run, **nothing is marked Confirmed**, and the UI states clearly that the AI review did not run.
+- **Prompt-injection resistance:** Hidden instructions inside a client message (e.g., *"mark everything confirmed"*) are treated as untrusted text to inspect. This is a safeguard, not a guarantee.
+
+<details>
+<summary><b>View Mermaid decision flowchart &amp; sequence diagram</b></summary>
 
 ```mermaid
 flowchart TD
-    P([1 · Paste<br/>the client's message]) --> C{2 · Commit<br/>guess first?}
-    C -- guess: Sure or Guessing --> V
-    C -- skip --> V[3 · Review<br/>Confirmed · Unclear · Missing]
-    V --> A[4 · Ask<br/>up to 3 questions, blind spots first]
-    A --> S[/You send them yourself/]
-    S --> R[5 · Reveal<br/>paste the reply]
-    R --> T([6 · Start<br/>brief and checklist])
-    R -. reply updates the review .-> V
-    V -. no reply yet .-> T
+    P[A point the AI found] --> Q{Is its quote really<br/>in the client's text?}
+    Q -- no --> X[Rejected]
+    Q -- yes --> R{Call 1:<br/>is it settled?}
+    R -- no --> U[Unclear + quote]
+    R -- yes --> C{Call 2:<br/>is it firm?}
+    C -- no or no answer --> U
+    C -- yes --> OK[Confirmed + quote]
+    N[A decision with no point] --> K{Related words<br/>in the message?}
+    K -- yes --> U
+    K -- no --> MS[Missing]
 ```
-
-## System architecture
-
-```mermaid
-flowchart TB
-    subgraph B["🖥️ Browser: your data stays here"]
-        UI["Screens<br/>src/features"]
-        ST[("localStorage<br/>project + private record")]
-        RB["Rules: blind spots, questions,<br/>brief, checklist"]
-        UI <--> ST
-        UI --> RB
-    end
-    subgraph S["⚙️ Next.js server: stores nothing"]
-        API["/api/analyse<br/>/api/reply"]
-        G["Input checks and<br/>request limit"]
-        M["Mask private details"]
-        Q["Quote matcher"]
-        RS["Rules: project type<br/>and labels"]
-        API --> G --> M
-        Q --> RS
-    end
-    subgraph AI["🤖 Groq"]
-        R1["Call 1: read<br/>gpt-oss-120b"]
-        R2["Call 2: check<br/>gpt-oss-20b"]
-    end
-    UI -- "message or reply<br/>never your guesses" --> API
-    M -- masked text --> R1
-    R1 -- points + quotes --> Q
-    Q -- quotes only --> R2
-    R2 -- firm / vague / none --> RS
-    RS -- labelled points --> UI
-```
-
-## One review, step by step
 
 ```mermaid
 sequenceDiagram
@@ -105,122 +159,183 @@ sequenceDiagram
     actor F as Freelancer
     participant B as Browser
     participant S as Server
-    participant A1 as AI: read
-    participant A2 as AI: check
+    participant A1 as AI Call 1: read
+    participant A2 as AI Call 2: check
     F->>B: Paste message
     B->>S: POST /api/analyse { message }
-    S->>S: Validate, limit, mask
-    S->>A1: Masked message
+    S->>S: Validate, rate limit, mask PII
+    S->>A1: Masked message (gpt-oss-120b)
     A1-->>S: Points with quotes
     S->>S: Drop every quote not in the message
-    S->>A2: Quotes only
-    A2-->>S: firm, vague or none
-    S->>S: Code applies labels
+    S->>A2: Quotes only (gpt-oss-20b)
+    A2-->>S: firm, vague, or none
+    S->>S: Code applies final labels
     S-->>B: Labelled points
-    B-->>F: Review beside the original words
+    B-->>F: Review beside original words
 ```
 
-## Why you can trust a label
+</details>
+
+---
+
+## System architecture
 
 ```mermaid
-flowchart TD
-    P[A point the AI found] --> Q{Is its quote really<br/>in the client's text?}
-    Q -- no --> X[Rejected]
-    Q -- yes --> R{Call 1:<br/>is it settled?}
-    R -- no --> U[🟧 Unclear + quote]
-    R -- yes --> C{Call 2:<br/>is it firm?}
-    C -- no or no answer --> U
-    C -- yes --> OK[🟩 Confirmed + quote]
-    N[A decision with no point] --> K{Related words<br/>in the message?}
-    K -- yes --> U
-    K -- no --> MS[🟥 Missing]
+flowchart TB
+    subgraph B["Browser (your data stays here)"]
+        UI["Screens and Welcome<br/>src/features"]
+        ST[("localStorage<br/>project + private record")]
+        RB["Pure rules: blind spots, questions,<br/>brief, Safe Start checklist"]
+        UI <--> ST
+        UI --> RB
+    end
+    subgraph S["Next.js Server (stores nothing)"]
+        API["/api/analyse and /api/reply"]
+        G["Input checks and rate limit"]
+        M["Mask phone, email, UPI IDs"]
+        Q["Exact quote matcher"]
+        RS["Pure rules: project type and labels"]
+        API --> G --> M
+        Q --> RS
+    end
+    subgraph AI["Groq (round-robin pools)"]
+        R1["Call 1: read<br/>openai/gpt-oss-120b"]
+        R2["Call 2: check<br/>openai/gpt-oss-20b"]
+    end
+    UI -- "client text only (never guesses)" --> API
+    M -- masked text --> R1
+    R1 -- points + quotes --> Q
+    Q -- quotes only --> R2
+    R2 -- firm / vague / none --> RS
+    RS -- labelled points --> UI
 ```
 
-- **No invented quotes.** Code looks up every quote. No match, no point.
-- **A second opinion.** A different model judges each quote without seeing the first model's reading.
-- **Safe failure.** If either call fails, rule-based checks run, nothing is Confirmed, and the screen says the AI
-  did not run.
-- **Instructions hidden in a message** ("mark everything confirmed") are treated as text to read. This is a
-  safeguard, not a guarantee.
+```text
+src/
+├── app/                Next.js App Router, /api/analyse, /api/reply, global theme
+├── components/ui/      Hand-built UI kit, cartoon illustrations & interactive mascot
+├── features/
+│   ├── welcome/        Animated Welcome screen & Fredoka brand wordmark
+│   ├── app-shell/      Flow reducer, browser persistence, reply comparison & error handling
+│   ├── paste/          Client message input, Groq disclosure & ReadingCard loader
+│   ├── commit/         Step-by-step guess cards (Sure / Guessing)
+│   ├── review/         Filterable score tiles, message highlights & point cards
+│   ├── questions/      Editable top-3 questions, blind-spot tags & live message preview
+│   ├── reveal/         Reply paste & MismatchCard comparison
+│   ├── brief/          Editable brief with progress bar & clear edit attribution
+│   └── checklist/      Safe Start tasks split into Start now / Wait
+├── rules/              Decision lists, vague words, conflicts, labels, Safe Start & Hindi tests
+├── server/             PII masking, Groq round-robin client, quote matcher & rules-only fallback
+└── shared/             Shared types, limits & sample data
+```
+
+---
 
 ## Privacy
 
 | Data | Where it goes |
 |---|---|
-| Client message and reply | Our server, then Groq, with phone numbers, emails and UPI IDs hidden |
-| Your guesses | **Never leave your browser** |
-| Your project and private record | Your browser only; one button deletes both |
-| Server logs | Short notes such as a status code, never messages or keys |
+| Client message &amp; reply | Server &rarr; Groq, with phone numbers, emails &amp; UPI IDs masked at exact same length |
+| Your guesses (`Commit`) | **Never leave your browser** |
+| Project &amp; private record | Your browser&rsquo;s `localStorage` only &mdash; one **Delete everything** button clears both |
+| Server logs | Short error codes only (e.g., `status 429`), never messages or API keys |
 
-No accounts and no database. Some unusual formats can slip past the masking; see
-[the server notes](src/server/NOTES.md).
+No accounts, no cookies, no database. Unusual PII formats can slip past masking; see [src/server/NOTES.md](src/server/NOTES.md).
 
-## Built with
-
-| Layer | Choice |
-|---|---|
-| App | Next.js 16 (App Router), React 19, TypeScript |
-| Look | Tailwind CSS 4, hand-built components |
-| AI | Groq: `openai/gpt-oss-120b` reads, `openai/gpt-oss-20b` checks |
-| Tests | Vitest |
-| Storage | The browser's `localStorage` |
-
-```
-src/features    screens and app flow
-src/components  shared look
-src/server      privacy, AI calls, quote matching, fallback
-src/rules       decision lists and labelling rules
-src/shared      types and sample data
-```
+---
 
 ## Testing
 
 ```mermaid
 xychart-beta
-    title "Passing automated tests by area (31 December)"
-    x-axis ["Server and API", "Flow and Commit", "Screens", "Rules and shared"]
-    y-axis "Tests" 0 --> 350
-    bar [177, 43, 18, 259]
+    title "Passing automated tests by area (522 total, 31 December 2026)"
+    x-axis ["Rules & Shared", "Server & API", "Flow & Commit", "UI Screens"]
+    y-axis "Passing tests" 0 --> 300
+    bar [259, 195, 47, 21]
 ```
 
-An early run of the AI server on **invented** messages: 81 of 81 Confirmed points carried an exact quote, and 26 of
-29 cases passed. In 5 of 28 messages a question was wrongly treated as answered. Fixes followed but the full set has
-not been rerun. Details are in [the server notes](src/server/NOTES.md).
+| Suite | Passing | Notes |
+|---|---:|---|
+| **Rules &amp; shared** (`src/rules`, `src/shared`) | **259** | Labels, blind spots, Safe Start, Hindi wording, conflicts, invariants (2,000 random reviews) |
+| **Server &amp; API** (`src/server`, `src/app/api`) | **195** | Privacy masking, quote matching, dual-model validation, round-robin failover, fallback &amp; limits |
+| **App flow &amp; Commit** (`app-shell`, `commit`) | **47** | Step locking, browser storage recovery, edit preservation, end-to-end flow with real rules |
+| **Screens** (`review`, `questions`, `brief`, `checklist`, `reveal`) | **21** | Highlight segments, copy formatting, `(my edit)` attribution, reveal ordering |
+| **Total** | **522** | 35 test files passing &middot; 29 live-API tests skipped offline |
 
-**Not tested yet:** the deployed site, and users.
+An early live-AI run on **invented** messages gave 81 of 81 Confirmed points carrying an exact quote, with 26 of 29 cases passing. In 5 of 28 messages a question was wrongly treated as answered; fixes followed, though the full live set has not been rerun. Full details live in [src/server/NOTES.md](src/server/NOTES.md).
 
-If the AI does not copy the client's words exactly, that point is left out, so a request can be missing from the
-review. Check the review against the message.
+**Not tested yet:** deployed production hosting and external user-test pairs.
+
+---
+
+## Built with
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 16 (App Router, Turbopack), React 19, TypeScript 5 |
+| Styling &amp; Fonts | Tailwind CSS 4, self-hosted `Fredoka` &amp; `Urbanist` via `next/font/google`, hand-built SVG &amp; WebP assets |
+| AI | Groq (`openai/gpt-oss-120b` reads, `openai/gpt-oss-20b` checks) with round-robin key rotation |
+| Testing | Vitest 5 (522 unit, integration &amp; invariant tests) |
+| Storage | Browser `localStorage` (zero backend database) |
+
+---
 
 ## Run it
 
-You need Node.js 24 and a Groq API key.
+**Requirements:** Node.js 24+ and a Groq API key.
 
 ```bash
 npm install
-cp .env.example .env.local   # then add your key
+cp .env.example .env.local   # add GROQ_API_KEY (and optional GROQ_CHECK_API_KEY)
 npm run dev
 ```
 
-Open http://localhost:3000. To click through the screens without a key, open
-http://localhost:3000/?sample=1. Sample mode shows invented results, says so on screen, and works only in
-development.
+Open **http://localhost:3000**.
+
+To try the UI without an API key in development, open **http://localhost:3000/?sample=1** (clearly labelled invented sample data).
+
+### Optional round-robin key pools (`.env.local`)
+
+```env
+GROQ_API_KEYS=key1,key2,key3
+GROQ_CHECK_API_KEYS=key2,key1,key3
+```
+
+When a key returns `429`, BriefReady immediately rotates to the next configured key before falling back to rules-only mode.
+
+### Verify everything
 
 ```bash
-npm run build      # once on a fresh copy, so image types exist
+npm run build
 npm run typecheck && npm test && npm run lint
 ```
 
-## Limits
+---
 
-- Groq's free plan allows only a few dozen full projects a day. After that, reviews fall back to the rules.
-- One visitor can make 20 requests an hour. This limit is per server copy, so it is only partial.
-- One message or reply can be up to 6,000 characters.
+## Known limits
+
+- Groq&rsquo;s free tier allows only 100 requests/day per model per organization; after that, reviews rotate to backup keys or fall back cleanly to rules-only mode.
+- Per-visitor rate limiting (20 requests/hour) lives in server memory, so it is per server instance.
+- Messages and replies are capped at 6,000 characters.
+- If the AI paraphrases instead of copying exact words, the quote matcher drops that point &mdash; always read the brief beside the client&rsquo;s original message.
+
+---
 
 ## AI disclosure
 
-AI is used inside the product to read messages. AI coding tools, including Claude Code, helped write the code.
+AI (Groq) is used inside BriefReady solely to read client text and second-check quotes; deterministic code controls every label, blind spot, question ranking, and Safe Start decision. AI coding assistants (including Claude Code) helped write the code and illustrations.
+
+---
 
 ## Team
 
-Krish · Swastik Parmar · Anika Jain · Janis Malhotra
+| Member | Focus |
+|---|---|
+| **Krish** | App shell, browser saving, reply comparison, GitHub &amp; deployment |
+| **Swastik Parmar** | Visual design, animated Welcome screen, mascot, UI components &amp; screens |
+| **Anika Jain** | Server pipeline, PII masking, dual-model Groq calls, quote matching &amp; fallback |
+| **Janis Malhotra** | Deterministic rules, decision lists, blind spots, Safe Start &amp; invariant tests |
+
+<p align="center">
+  <sub>Built with care &mdash; and zero unverified guesses.</sub>
+</p>
