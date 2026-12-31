@@ -25,6 +25,18 @@ describe("keeping the user's edits", () => {
     expect(keepChecklistEdits([], task)[0].status).toBe("wait");
   });
 
+  it("keeps an edit when the reply gives an open field a new id", () => {
+    const open = { ...SAMPLE_BRIEF[0], id: "old-id", label: "Photos", value: "Mine", editedByUser: true };
+    const rebuilt = { ...SAMPLE_BRIEF[0], id: "new-id", label: "Photos", value: null, editedByUser: false };
+    expect(keepBriefEdits([rebuilt], [open])).toEqual([{ ...rebuilt, value: "Mine", editedByUser: true }]);
+  });
+
+  it("does not guess which field an edit belongs to when labels repeat", () => {
+    const open = { ...SAMPLE_BRIEF[0], id: "old-id", label: "Photos", value: "Mine", editedByUser: true };
+    const twins = ["a", "b"].map((id) => ({ ...SAMPLE_BRIEF[0], id, label: "Photos", value: null, editedByUser: false }));
+    expect(keepBriefEdits(twins, [open])).toEqual([...twins, open]);
+  });
+
   it("returns the new result when nothing was edited", () => {
     expect(keepBriefEdits(SAMPLE_BRIEF, null)).toEqual(SAMPLE_BRIEF);
   });

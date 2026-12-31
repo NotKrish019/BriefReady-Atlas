@@ -1,21 +1,19 @@
-# Messages to send the team in the morning
-
-**To Swastik**
-> Your four screens are connected. Please check: (1) `Checklist` only receives decision ids. Tell me if you want
-> a `decisions` prop for the names. (2) After the client's reply, some `ReviewScreen` quotes have
-> `source: "reply"`, but it only receives the first message. Tell me if you want a `reply` prop.
-> (3) Set `editedByUser: true` when someone edits a brief field or task, so it survives the reply.
-> (4) Once all screens are built, please delete `Placeholder.tsx`.
-> (5) Show the quote beside "Your edit", so a reply that disagrees with the edit is visible.
-
-**To Anika**
-> The app calls `/api/analyse` with `{ message }` and `/api/reply` with `{ message, reply, decisionIds }`.
-> `decisionIds` holds every decision from the analysis. Errors should be `{ error }`; the app shows that text to users.
-> Please give reply point ids their own prefix (such as `r`), so they never clash with ids from the first message.
+# Messages to send the team (31 December, after the first merge)
 
 **To Janis**
-> The app calls `sortAnswers`, `pickQuestions`, `buildBrief`, `buildChecklist` and `mergeReply` from `@/rules`.
-> Until one works, its screen says "This part could not be worked out yet". Each new reply is merged onto the
-> first review, not onto the last one. Please check three things so users' edits survive a reply: every id is unique
-> within its list; a decision's brief field uses the decision id, open or settled (if several confirmed points share a
-> decision, only the first takes it and the rest keep their point ids); checklist tasks always use the point id.
+> Please push straight to `main` today: commit, then `git pull --rebase`, run `npm run typecheck`, `npm test` and
+> `npm run lint`, then `git push`. Never force-push. Anika's server and my screens are already there and wait on your
+> rules and decision lists. Your two points: (1) decision names: I asked Swastik to add a `decisions` prop to
+> `Checklist`, and I will pass it in. (2) edits after a reply: fixed on my side, an edit now follows its field by label
+> when the id changes. Please keep brief labels unique. Also: `/api/reply` accepts at most 20 decisions, so keep each
+> list within that. Anika found three Safe Start tasks marked "start now" too early; see `src/server/NOTES.md`.
+
+**To Swastik**
+> Please push your screens straight to `main`: commit, `git pull --rebase`, run the three checks, `git push`.
+> (1) Please add `decisions: Decision[]` to `ChecklistProps`, so `waitingOn` can show names; tell me and I pass it.
+> (2) After the reply, some `ReviewScreen` quotes have `source: "reply"`, but it only gets the first message. Tell me
+> if you want a `reply` prop. (3) Set `editedByUser: true` when someone edits a brief field or task.
+> (4) Show the quote beside "Your edit". (5) Once all screens are built, delete `Placeholder.tsx`.
+
+**To Anika**
+> Merged your work with mine and pushed, no force-push. Please `git pull --rebase`. I will add both keys on Vercel.
