@@ -1,4 +1,8 @@
 import type { Decision, ProjectType } from "@/shared/types";
+import { logo } from "./logo";
+import { mobileApp } from "./mobile-app";
+import { other } from "./other";
+import { website } from "./website";
 
 /**
  * Hand-written lists. "other" is a general pool covering all six categories: the
@@ -6,10 +10,10 @@ import type { Decision, ProjectType } from "@/shared/types";
  * Ids must be unique across every list.
  */
 export const DECISION_LISTS: Record<ProjectType, Decision[]> = {
-  website: [],
-  "mobile-app": [],
-  logo: [],
-  other: [],
+  website,
+  "mobile-app": mobileApp,
+  logo,
+  other,
 };
 
 /** Look up decisions by id. Unknown ids are dropped. */
