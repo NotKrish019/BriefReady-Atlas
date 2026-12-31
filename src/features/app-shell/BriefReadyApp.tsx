@@ -64,6 +64,8 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
   // Bumped by each new request and by delete, so a late answer is ignored.
   const request = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
+  const deleteButton = useRef<HTMLButtonElement>(null);
+  const cancelled = useRef(false);
   const shown = useRef<Step | null>(null);
 
   const points = project.replyPoints ?? analysis?.points;
@@ -77,14 +79,26 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
 
   // Move focus to the new step's heading, and let the browser's Back button work.
   useEffect(() => {
-    if (shown.current === null) window.history.replaceState({ step }, "");
-    else if (shown.current !== step) {
-      if (window.history.state?.step !== step) window.history.pushState({ step }, "");
+    if (shown.current === null) {
+      // Opening a saved project: give Back somewhere to go inside the app.
+      if (!window.history.state?.step && step !== "paste") {
+        window.history.replaceState({ step: "paste" }, "");
+        window.history.pushState({ step }, "");
+      } else window.history.replaceState({ step }, "");
+    } else if (shown.current !== step) {
+      // Commit closes once done, so the review takes its place in history.
+      if (shown.current === "commit" && step === "review") window.history.replaceState({ step }, "");
+      else if (window.history.state?.step !== step) window.history.pushState({ step }, "");
       heading.current?.focus();
       window.scrollTo(0, 0);
     }
     shown.current = step;
   }, [step]);
+
+  useEffect(() => {
+    if (!confirmingDelete && cancelled.current) deleteButton.current?.focus();
+    cancelled.current = false;
+  }, [confirmingDelete]);
 
   useEffect(() => {
     const back = (event: PopStateEvent) => {
@@ -130,7 +144,7 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
       if (!analysis) return;
       const result = await services.reply(project.message, reply, analysis.decisions);
       if (stale()) return;
-      const merged = services.merge(points ?? analysis.points, result.points);
+      const merged = services.merge(analysis.points, result.points);
       const mismatches = result.mode === "ai" ? compareReply(project.answers, result.answers) : null;
       store.dispatch({ type: "replied", reply, result, mismatches, points: merged });
       if (mismatches) store.record(project.message, recordMismatches(mismatches, analysis.decisions));
@@ -185,7 +199,11 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
         />
       )}
       {step === "review" && analysis && points && (
-        <ReviewScreen message={project.message} mode={analysis.mode} points={points} />
+        <ReviewScreen
+          message={project.message}
+          mode={project.replyPoints && project.reveal?.mode === "rules-only" ? "rules-only" : analysis.mode}
+          points={points}
+        />
       )}
       {step === "questions" &&
         (project.questions ?? outputs?.questions ? (
@@ -199,6 +217,7 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
       {step === "reveal" && analysis && (
         <RevealScreen
           decisions={analysis.decisions}
+          points={analysis.points}
           answers={project.answers}
           busy={busy}
           error={error}
@@ -241,18 +260,29 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
         <div className={card}>
           {confirmingDelete ? (
             <>
-              <p>Delete the saved project and private record from this browser? This cannot be undone.</p>
+              <p id="delete-warning">
+                Delete the saved project and private record from this browser? This cannot be undone.
+              </p>
               <div className="flex flex-wrap gap-2">
                 <button type="button" className={primary} onClick={deleteEverything}>
                   Yes, delete
                 </button>
-                <button type="button" className={button} onClick={() => setConfirmingDelete(false)}>
+                <button
+                  type="button"
+                  autoFocus
+                  aria-describedby="delete-warning"
+                  className={button}
+                  onClick={() => {
+                    cancelled.current = true;
+                    setConfirmingDelete(false);
+                  }}
+                >
                   Cancel
                 </button>
               </div>
             </>
           ) : (
-            <button type="button" className={button} onClick={() => setConfirmingDelete(true)}>
+            <button ref={deleteButton} type="button" className={button} onClick={() => setConfirmingDelete(true)}>
               Delete everything
             </button>
           )}

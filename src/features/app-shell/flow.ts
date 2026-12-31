@@ -66,9 +66,21 @@ export function canOpen(project: Project, step: Step): boolean {
 export function reduce(project: Project, action: Action): Project {
   switch (action.type) {
     case "analysed": {
-      // Same message again: keep the work already done.
-      if (project.analysis && project.message === action.message && project.analysis.mode === action.analysis.mode) {
-        return { ...project, step: project.committed ? "review" : "commit" };
+      // Same message again: keep the work already done, and keep the answers locked.
+      if (project.analysis && project.message === action.message) {
+        const step = project.committed ? "review" : "commit";
+        if (project.analysis === action.analysis) return { ...project, step };
+        // A new reading of it: anything built on the old reading's reply is dropped.
+        const ids = new Set(action.analysis.decisions.map((d) => d.id));
+        return {
+          ...project,
+          step,
+          analysis: action.analysis,
+          answers: project.answers.filter((a) => ids.has(a.decisionId)),
+          replyPoints: null,
+          reveal: null,
+          questions: null,
+        };
       }
       return { ...initialProject, step: "commit", message: action.message, analysis: action.analysis };
     }
@@ -81,7 +93,7 @@ export function reduce(project: Project, action: Action): Project {
       return {
         ...project,
         reveal: { reply: action.reply, mode: action.result.mode, mismatches: action.mismatches },
-        replyPoints: action.points ?? project.replyPoints,
+        replyPoints: action.points,
         // The reply changes what still needs asking.
         questions: action.points ? null : project.questions,
       };

@@ -30,8 +30,11 @@ export function CommitScreen({ decisions, onDone }: CommitScreenProps) {
     );
   }
 
-  const skip = (id: string) =>
+  const skip = (id: string) => {
+    // The button is about to disappear, so keep the keyboard on this question.
+    document.querySelector<HTMLInputElement>(`input[name="option-${id}"]`)?.focus();
     setPicks(({ [id]: _removed, ...rest }) => rest);
+  };
 
   return (
     <form

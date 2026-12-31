@@ -17,6 +17,14 @@ describe("keeping the user's edits", () => {
     expect(merged[1]).toMatchObject({ task: "mine", status: "wait", waitingOn: ["photo-supplier"] });
   });
 
+  it("does not lose an edit when its field drops out of the new result", () => {
+    const edited = SAMPLE_BRIEF.map((f) => (f.id === "deadline" ? { ...f, value: "June", editedByUser: true } : f));
+    const fresh = SAMPLE_BRIEF.filter((f) => f.id !== "deadline");
+    expect(keepBriefEdits(fresh, edited).at(-1)).toMatchObject({ id: "deadline", value: "June" });
+    const task = [{ ...SAMPLE_CHECKLIST[0], editedByUser: true }];
+    expect(keepChecklistEdits([], task)[0].status).toBe("wait");
+  });
+
   it("returns the new result when nothing was edited", () => {
     expect(keepBriefEdits(SAMPLE_BRIEF, null)).toEqual(SAMPLE_BRIEF);
   });

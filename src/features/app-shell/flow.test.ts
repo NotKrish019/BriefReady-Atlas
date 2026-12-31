@@ -36,6 +36,17 @@ describe("flow", () => {
     expect(again).toMatchObject({ step: "review", answers: SAMPLE_COMMIT_ANSWERS });
   });
 
+  it("keeps answers and edits when a rules-only review is retried", () => {
+    const first = reduce(initialProject, {
+      type: "analysed", message: "m", analysis: { ...SAMPLE_ANALYSIS, mode: "rules-only" },
+    });
+    const done = reduce(first, { type: "committed", answers: SAMPLE_COMMIT_ANSWERS });
+    const edited = reduce(done, { type: "brief", brief: [] });
+    const retried = reduce(edited, { type: "analysed", message: "m", analysis: SAMPLE_ANALYSIS });
+    expect(retried).toMatchObject({ committed: true, step: "review", brief: [], answers: SAMPLE_COMMIT_ANSWERS });
+    expect(retried.analysis?.mode).toBe("ai");
+  });
+
   it("starts fresh for a different message", () => {
     const other: Project = reduce(committed, { type: "analysed", message: "x", analysis: SAMPLE_ANALYSIS });
     expect(other).toMatchObject({ step: "commit", answers: [], reveal: null, committed: false });

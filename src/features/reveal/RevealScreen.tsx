@@ -4,7 +4,7 @@ import { useState } from "react";
 import { alert, button, card, primary, textBox } from "@/features/app-shell/styles";
 import { MAX_MESSAGE_LENGTH } from "@/shared/limits";
 import { SAMPLE_REPLY } from "@/shared/sample";
-import type { CommitAnswer, Decision, Mismatch, ReviewMode } from "@/shared/types";
+import type { CommitAnswer, Decision, Mismatch, ReviewMode, ReviewPoint } from "@/shared/types";
 
 export interface RevealScreenProps {
   decisions: Decision[];
@@ -19,6 +19,8 @@ export interface RevealScreenProps {
   initialReply?: string;
   /** Offer the sample reply button (only makes sense for the sample message). */
   offerSample?: boolean;
+  /** The review of the first message. */
+  points?: ReviewPoint[];
   /** Private record: Sure answers that turned out wrong, on this browser. */
   record?: { total: number; byCategory: Record<string, number | undefined> };
   onSubmitReply: (reply: string) => void;
@@ -35,6 +37,7 @@ export function RevealScreen(props: RevealScreenProps) {
   const { decisions, answers, busy, error, mismatches, mode, record, onSubmitReply } = props;
   const [reply, setReply] = useState(props.initialReply ?? "");
   const empty = reply.trim() === "";
+  const over = Math.max(0, reply.length - MAX_MESSAGE_LENGTH);
   const wrongSure = (m: Mismatch) => m.outcome === "differs" && m.certainty === "sure";
 
   return (
@@ -43,7 +46,7 @@ export function RevealScreen(props: RevealScreenProps) {
         className={card}
         onSubmit={(event) => {
           event.preventDefault();
-          if (!empty && !busy) onSubmitReply(reply);
+          if (!empty && !busy && !over) onSubmitReply(reply);
         }}
       >
         <label htmlFor="client-reply" className="font-semibold">
@@ -53,11 +56,16 @@ export function RevealScreen(props: RevealScreenProps) {
           id="client-reply"
           className={textBox}
           rows={5}
-          maxLength={MAX_MESSAGE_LENGTH}
+          aria-invalid={over > 0}
           value={reply}
           onChange={(event) => setReply(event.target.value)}
           aria-describedby="reply-notice"
         />
+        {over > 0 && (
+        <p role="alert" className={alert}>
+          {over} characters over the limit of {MAX_MESSAGE_LENGTH}. Shorten it so nothing is left out.
+        </p>
+      )}
         <p id="reply-notice" className="text-sm">
           The client&apos;s message and reply are sent to our server and to <strong>Groq</strong> to be read.
           Your own answers are not sent.
@@ -68,7 +76,7 @@ export function RevealScreen(props: RevealScreenProps) {
           </p>
         )}
         <div className="flex flex-wrap gap-2">
-          <button type="submit" className={primary} disabled={busy || empty}>
+          <button type="submit" className={primary} disabled={busy || empty || over > 0}>
             {busy ? "Reading the reply…" : "Compare"}
           </button>
           {props.offerSample && (
@@ -79,6 +87,10 @@ export function RevealScreen(props: RevealScreenProps) {
         </div>
       </form>
 
+      <p role="status" className="sr-only">
+        {busy ? "Reading the reply" : mismatches ? "Comparison ready below" : ""}
+      </p>
+
       {mode === "rules-only" && (
         <p role="status" className={alert}>
           The AI did not read this reply, so your answers were not compared. Read the reply yourself, or try
@@ -87,18 +99,27 @@ export function RevealScreen(props: RevealScreenProps) {
       )}
 
       {mismatches && (
-        <section aria-label="Your answers against the reply" aria-live="polite" className="flex flex-col gap-3">
+        <section aria-label="Your answers against the reply" className="flex flex-col gap-3">
           {answers.length === 0 && <p>You skipped the Commit step, so there is nothing to compare.</p>}
           {mismatches.map((mismatch) => {
             const decision = decisions.find((d) => d.id === mismatch.decisionId);
             const answer = answers.find((a) => a.decisionId === mismatch.decisionId);
             if (!decision || !answer) return null;
             const yours = decision.options.find((o) => o.id === answer.optionId)?.label;
+            const settled =
+              mismatch.outcome === "still-open"
+                ? props.points?.find((p) => p.decisionId === mismatch.decisionId && p.status === "confirmed")
+                : undefined;
+            const theirs = settled?.status === "confirmed" ? settled.quote : mismatch.quote;
             return (
               <article key={mismatch.decisionId} className={`${card} ${wrongSure(mismatch) ? "border-4 border-red-600" : ""}`}>
                 <h3 className="font-semibold">{decision.label}</h3>
                 <p className="font-semibold">
-                  {wrongSure(mismatch) ? "You were sure, and it was wrong" : outcomeText[mismatch.outcome]}
+                  {wrongSure(mismatch)
+                    ? "You were sure, and it was wrong"
+                    : settled
+                      ? "Already settled in the first message: compare it yourself"
+                      : outcomeText[mismatch.outcome]}
                 </p>
                 <dl className="grid gap-2 sm:grid-cols-2">
                   <div>
@@ -107,7 +128,7 @@ export function RevealScreen(props: RevealScreenProps) {
                   </div>
                   <div>
                     <dt className="text-sm">The client&apos;s words</dt>
-                    <dd>{mismatch.quote ? `“${mismatch.quote.text}”` : "Nothing on this"}</dd>
+                    <dd>{theirs ? `“${theirs.text}”` : "Nothing on this"}</dd>
                   </div>
                 </dl>
               </article>

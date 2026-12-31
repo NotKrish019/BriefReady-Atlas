@@ -5,7 +5,7 @@
 import type { Category, Decision, Mismatch } from "@/shared/types";
 import { initialProject, reduce, type Action, type Project } from "./flow";
 
-/** One entry per message, so comparing a project twice does not count it twice. */
+/** One entry per message, replaced by each new reply, so comparing a project twice does not count it twice. */
 export type PrivateRecord = Record<string, Record<string, Category>>;
 
 export interface Saved {
@@ -75,7 +75,7 @@ export function createStore(key: string, storage: () => Storage) {
     record(message: string, wrong: Record<string, Category>) {
       const saved = get();
       const id = hash(message);
-      set({ ...saved, record: { ...saved.record, [id]: { ...saved.record[id], ...wrong } } });
+      set({ ...saved, record: { ...saved.record, [id]: wrong } });
     },
     deleteEverything() {
       current = EMPTY;

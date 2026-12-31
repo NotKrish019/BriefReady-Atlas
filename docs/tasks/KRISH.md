@@ -12,29 +12,29 @@
 
 ## Phase 1: Core (push by 31 Dec, 6 pm; live by 9 pm)
 - [ ] **1.1 GitHub.** Create the repo, push `main`, add the other three, send them the link.
-- [ ] **1.2 Paste screen.** Text box with a character limit (`MAX_MESSAGE_LENGTH`), a "try a sample" button, a notice naming
+- [x] **1.2 Paste screen.** Text box with a character limit (`MAX_MESSAGE_LENGTH`), a "try a sample" button, a notice naming
   Groq before anything is sent, and clear loading and error states.
-- [ ] **1.3 The flow.** Replace the Phase 0 page with real steps, one screen at a time. Handle going back.
+- [x] **1.3 The flow.** Replace the Phase 0 page with real steps, one screen at a time. Handle going back.
 - [ ] **1.4 Connect the review.** Paste calls `/api/analyse`. Pass the result through Janis's rules to the questions, brief
   and checklist. Pass loading and errors to the screens.
-- [ ] **1.5 Saving.** Keep the project in browser storage, reuse the result when the same message is pasted, and add
+- [x] **1.5 Saving.** Keep the project in browser storage, reuse the result when the same message is pasted, and add
   "Delete everything".
 - [ ] **1.6 Deploy.** Connect the repo to Vercel and add the Groq key there.
 
 **Done when:** on a phone, you can paste a message on the live site, see the review, and copy the questions.
 
 ## Phase 2: Improvements (push by 1 Jan, 12 noon)
-- [ ] **2.1 Commit screen.** Up to six decisions (`MAX_COMMIT_QUESTIONS`), highest impact first. The user taps an option,
+- [x] **2.1 Commit screen.** Up to six decisions (`MAX_COMMIT_QUESTIONS`), highest impact first. The user taps an option,
   then Sure or Guessing. Each can be skipped, and so can the whole step. Do not hint at what the client said.
-- [ ] **2.2 Hide the review.** Analysis runs after Paste, but nothing from it shows until Commit is done or skipped.
+- [x] **2.2 Hide the review.** Analysis runs after Paste, but nothing from it shows until Commit is done or skipped.
 - [ ] **2.3 Connect blind spots.** Keep the freelancer's answers in the browser and pass them only to `sortAnswers` and
   `compareReply`.
-- [ ] **2.4 Compare the reply.** Build `compareReply`, tests first. No reply on a decision is "still-open". A reply that
+- [x] **2.4 Compare the reply.** Build `compareReply`, tests first. No reply on a decision is "still-open". A reply that
   fits no option is "compare".
 - [ ] **2.5 Reveal screen.** A box for the client's reply, then the user's answer beside the client's words for each
   decision. Make a wrong Sure answer stand out. "compare" means the user judges it themselves. Call `/api/reply` with decision ids only, then use `mergeReply` to refresh the review, brief
   and checklist, keeping any text the user edited.
-- [ ] **2.6 Private record.** Save in the browser how many Sure answers turned out wrong, and in which categories.
+- [x] **2.6 Private record.** Save in the browser how many Sure answers turned out wrong, and in which categories.
 
 **Done when:** the sample reply shows that the Sure answer about photos was wrong, and no request to our server
 contains the freelancer's answers. Check this in the browser's Network tab.
@@ -51,3 +51,10 @@ contains the freelancer's answers. Check this in the browser's Network tab.
 
 ## Be ready to explain
 Why the freelancer's answers never leave the browser, and how the app moves from one step to the next.
+
+## Status after the night of 30 December
+- Ticked tasks were tested with the invented sample and with faked server replies, not with the real rules or API.
+- **1.4, 2.3 and 2.5 are wired but not tested with the real parts.** Do this first after merging.
+- 1.1 and 1.6: see [docs/krish/DEPLOY.md](../krish/DEPLOY.md). Nothing has been pushed.
+- 3.1: see [docs/krish/USER-TESTS.md](../krish/USER-TESTS.md). Messages for the team are in [docs/krish/MESSAGES.md](../krish/MESSAGES.md).
+- To see the whole flow before the merge: `npm run dev`, then open http://localhost:3000/?sample=1
