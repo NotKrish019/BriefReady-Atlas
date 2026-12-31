@@ -14,7 +14,6 @@ import { QuestionList } from "@/features/questions/QuestionList";
 import { RevealScreen } from "@/features/reveal/RevealScreen";
 import { ReviewScreen } from "@/features/review/ReviewScreen";
 import { WelcomeScreen } from "@/features/welcome/WelcomeScreen";
-import { SAMPLE_MESSAGE } from "@/shared/sample";
 import { compareReply } from "./compare-reply";
 import { canOpen, commitDecisions, type Step } from "./flow";
 import { keepBriefEdits, keepChecklistEdits } from "./keep-edits";
@@ -232,6 +231,7 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
           busy={busy}
           error={error}
           initialMessage={freshPaste ? "" : project.message}
+          offerSample={sample}
           onSubmit={analyse}
         />
       )}
@@ -269,7 +269,7 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
           mismatches={project.reveal?.mismatches ?? null}
           mode={project.reveal?.mode}
           initialReply={project.reveal?.reply}
-          offerSample={project.message === SAMPLE_MESSAGE}
+          offerSample={sample}
           record={countRecord(saved.record)}
           onSubmitReply={compare}
         />

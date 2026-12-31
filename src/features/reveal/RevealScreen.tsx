@@ -23,7 +23,7 @@ export interface RevealScreenProps {
   mode?: ReviewMode | null;
   /** The last reply submitted. */
   initialReply?: string;
-  /** Offer the sample reply button (only makes sense for the sample message). */
+  /** Development sample mode only: offers the one reply that mode accepts. */
   offerSample?: boolean;
   /** The review of the first message. */
   points?: ReviewPoint[];

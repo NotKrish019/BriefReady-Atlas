@@ -24,11 +24,13 @@ export interface PasteScreenProps {
   error: string | null;
   /** The message already being worked on, so going back does not lose it. */
   initialMessage?: string;
+  /** Development sample mode only: offers the one message that mode accepts. */
+  offerSample?: boolean;
   /** Name the AI provider (Groq) on screen before this is called. */
   onSubmit: (message: string) => void;
 }
 
-export function PasteScreen({ busy, error, initialMessage = "", onSubmit }: PasteScreenProps) {
+export function PasteScreen({ busy, error, initialMessage = "", offerSample = false, onSubmit }: PasteScreenProps) {
   const [message, setMessage] = useState(initialMessage);
   const ready = canSend(message);
 
@@ -77,13 +79,11 @@ export function PasteScreen({ busy, error, initialMessage = "", onSubmit }: Past
                 <Button type="submit" className="flex-1" disabled={!ready || busy}>
                   Review
                 </Button>
-                <Button
-                  variant="secondary"
-                  disabled={busy}
-                  onClick={() => setMessage(SAMPLE_MESSAGE)}
-                >
-                  Try a made-up sample
-                </Button>
+                {offerSample && (
+                  <Button variant="secondary" disabled={busy} onClick={() => setMessage(SAMPLE_MESSAGE)}>
+                    Try a made-up sample
+                  </Button>
+                )}
               </div>
             </>
           )}
