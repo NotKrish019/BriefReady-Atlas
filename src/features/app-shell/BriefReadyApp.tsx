@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
 import { displayFont } from "@/components/ui/font";
+import { buzz } from "@/components/ui/haptics";
+import { Icon } from "@/components/ui/Icon";
 import { TopBar } from "@/components/ui/TopBar";
 import { BriefEditor } from "@/features/brief/BriefEditor";
 import { Checklist } from "@/features/checklist/Checklist";
@@ -18,7 +20,7 @@ import { canOpen, commitDecisions, type Step } from "./flow";
 import { keepBriefEdits, keepChecklistEdits } from "./keep-edits";
 import { liveServices, sampleServices } from "./services";
 import { countRecord, createStore, recordMismatches, type Store } from "./store";
-import { alert, card, quiet } from "./styles";
+import { alert } from "./styles";
 
 const liveStore = createStore("briefready:v1", () => window.localStorage);
 const sampleStore = createStore("briefready:sample:v1", () => window.localStorage);
@@ -299,31 +301,62 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
           )}
 
           {analysis && (
-            <div className={confirmingDelete ? `${card} mx-auto w-full max-w-xl text-center` : "flex justify-center"}>
+            <div className="flex justify-center">
               {confirmingDelete ? (
-                <>
-                  <p id="delete-warning">
-                    Delete the saved project and private record from this browser? This cannot be undone.
+                <div className="relative mt-4 w-full max-w-md animate-bubble rounded-card border-[2.5px] border-danger bg-missing-soft px-6 pt-9 pb-5 text-center shadow-[0_5px_0_var(--danger)]">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-6 left-1/2 -ml-6 grid size-12 animate-stamp place-items-center rounded-full border-[2.5px] border-danger bg-danger text-surface shadow-sm"
+                  >
+                    <Icon name="trash" className="size-5" />
+                  </span>
+                  <h3 className="text-xl font-extrabold tracking-tight text-foreground">
+                    Delete everything?
+                  </h3>
+                  <p id="delete-warning" className="mt-1.5 text-sm leading-snug text-foreground-soft">
+                    This clears your saved project and private record from this browser. It cannot be undone.
                   </p>
-                  <div className="flex flex-wrap justify-center gap-2">
-                    <Button variant="danger" onClick={deleteEverything}>
-                      Yes, delete
+                  <div className="mt-5 flex flex-wrap justify-center gap-3">
+                    <Button
+                      variant="danger"
+                      onClick={() => {
+                        buzz("tap");
+                        deleteEverything();
+                      }}
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <Icon name="trash" className="size-4" />
+                        Yes, delete
+                      </span>
                     </Button>
                     <Button
                       variant="secondary"
                       autoFocus
                       aria-describedby="delete-warning"
                       onClick={() => {
+                        buzz("tap");
                         cancelled.current = true;
                         setConfirmingDelete(false);
                       }}
                     >
-                      Cancel
+                      Keep my brief
                     </Button>
                   </div>
-                </>
+                </div>
               ) : (
-                <button ref={deleteButton} type="button" className={`${quiet} text-sm text-muted hover:text-foreground`} onClick={() => setConfirmingDelete(true)}>
+                <button
+                  ref={deleteButton}
+                  type="button"
+                  onClick={() => {
+                    buzz("tap");
+                    setConfirmingDelete(true);
+                  }}
+                  className="group inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[2px] border-foreground/20 bg-surface px-4.5 py-2 text-sm font-bold text-muted transition duration-200 ease-spring hover:-translate-y-0.5 hover:border-danger hover:bg-missing-soft hover:text-danger hover:shadow-[0_3px_0_var(--danger)] active:translate-y-0.5 active:shadow-none active:duration-75"
+                >
+                  <Icon
+                    name="trash"
+                    className="size-4 transition-transform duration-200 ease-spring group-hover:-rotate-12"
+                  />
                   Delete everything
                 </button>
               )}
