@@ -1,5 +1,9 @@
-import { Placeholder } from "@/components/ui/Placeholder";
+"use client";
+
+import { useState } from "react";
+import { alert, button, card, primary } from "@/features/app-shell/styles";
 import type { CommitAnswer, Decision } from "@/shared/types";
+import { toAnswers, unfinished, type Picks } from "./answers";
 
 export interface CommitScreenProps {
   decisions: Decision[];
@@ -7,6 +11,99 @@ export interface CommitScreenProps {
   onDone: (answers: CommitAnswer[]) => void;
 }
 
-export function CommitScreen(_props: CommitScreenProps) {
-  return <Placeholder title="CommitScreen" owner="Krish" />;
+const choice =
+  "flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-current/40 px-3 py-2 has-checked:border-2 has-checked:border-current has-checked:font-semibold";
+
+export function CommitScreen({ decisions, onDone }: CommitScreenProps) {
+  const [picks, setPicks] = useState<Picks>({});
+  const [warned, setWarned] = useState(false);
+  const missing = unfinished(picks);
+
+  if (decisions.length === 0) {
+    return (
+      <section className={card}>
+        <p>There is nothing to answer for this message.</p>
+        <button type="button" className={primary} onClick={() => onDone([])}>
+          Show the review
+        </button>
+      </section>
+    );
+  }
+
+  const skip = (id: string) =>
+    setPicks(({ [id]: _removed, ...rest }) => rest);
+
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (missing.length > 0) setWarned(true);
+        else onDone(toAnswers(picks));
+      }}
+    >
+      <p>
+        Before you see the review: what do you think the answers are? This stays in your browser and never
+        goes into the brief. Leave any question blank to skip it.
+      </p>
+      {decisions.map((decision) => {
+        const pick = picks[decision.id];
+        return (
+          <fieldset key={decision.id} className={card}>
+            <legend className="px-1 font-semibold">{decision.commitQuestion}</legend>
+            <div className="flex flex-wrap gap-2">
+              {decision.options.map((option) => (
+                <label key={option.id} className={choice}>
+                  <input
+                    type="radio"
+                    name={`option-${decision.id}`}
+                    checked={pick?.optionId === option.id}
+                    onChange={() =>
+                      setPicks((now) => ({ ...now, [decision.id]: { ...now[decision.id], optionId: option.id } }))
+                    }
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </div>
+            {pick && (
+              <div role="group" aria-label={`How sure are you: ${decision.commitQuestion}`} className="flex flex-wrap items-center gap-2">
+                <span className="text-sm">How sure?</span>
+                {(["sure", "guessing"] as const).map((certainty) => (
+                  <label key={certainty} className={choice}>
+                    <input
+                      type="radio"
+                      name={`certainty-${decision.id}`}
+                      checked={pick.certainty === certainty}
+                      onChange={() =>
+                        setPicks((now) => ({ ...now, [decision.id]: { ...now[decision.id], certainty } }))
+                      }
+                    />
+                    {certainty === "sure" ? "Sure" : "Guessing"}
+                  </label>
+                ))}
+                <button type="button" className={button} onClick={() => skip(decision.id)}>
+                  Skip this one
+                </button>
+              </div>
+            )}
+          </fieldset>
+        );
+      })}
+      {warned && missing.length > 0 && (
+        <p role="alert" className={alert}>
+          Choose Sure or Guessing for:{" "}
+          {decisions.filter((d) => missing.includes(d.id)).map((d) => d.commitQuestion).join(" ")}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" className={primary}>
+          Show the review
+        </button>
+        <button type="button" className={button} onClick={() => onDone([])}>
+          Skip this step
+        </button>
+      </div>
+    </form>
+  );
 }

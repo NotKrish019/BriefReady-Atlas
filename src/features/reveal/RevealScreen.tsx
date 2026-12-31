@@ -1,5 +1,10 @@
-import { Placeholder } from "@/components/ui/Placeholder";
-import type { CommitAnswer, Decision, Mismatch } from "@/shared/types";
+"use client";
+
+import { useState } from "react";
+import { alert, button, card, primary, textBox } from "@/features/app-shell/styles";
+import { MAX_MESSAGE_LENGTH } from "@/shared/limits";
+import { SAMPLE_REPLY } from "@/shared/sample";
+import type { CommitAnswer, Decision, Mismatch, ReviewMode } from "@/shared/types";
 
 export interface RevealScreenProps {
   decisions: Decision[];
@@ -8,9 +13,116 @@ export interface RevealScreenProps {
   error: string | null;
   /** null until the client's reply has been compared. */
   mismatches: Mismatch[] | null;
+  /** How the last reply was read, or null if there has been none. */
+  mode?: ReviewMode | null;
+  /** The last reply submitted. */
+  initialReply?: string;
+  /** Offer the sample reply button (only makes sense for the sample message). */
+  offerSample?: boolean;
+  /** Private record: Sure answers that turned out wrong, on this browser. */
+  record?: { total: number; byCategory: Record<string, number | undefined> };
   onSubmitReply: (reply: string) => void;
 }
 
-export function RevealScreen(_props: RevealScreenProps) {
-  return <Placeholder title="RevealScreen" owner="Krish" />;
+const outcomeText: Record<Mismatch["outcome"], string> = {
+  match: "The client agrees with you",
+  differs: "The client said something different",
+  compare: "Judge this one yourself",
+  "still-open": "Still open: the reply did not settle it",
+};
+
+export function RevealScreen(props: RevealScreenProps) {
+  const { decisions, answers, busy, error, mismatches, mode, record, onSubmitReply } = props;
+  const [reply, setReply] = useState(props.initialReply ?? "");
+  const empty = reply.trim() === "";
+  const wrongSure = (m: Mismatch) => m.outcome === "differs" && m.certainty === "sure";
+
+  return (
+    <div className="flex flex-col gap-4">
+      <form
+        className={card}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!empty && !busy) onSubmitReply(reply);
+        }}
+      >
+        <label htmlFor="client-reply" className="font-semibold">
+          Paste your client&apos;s reply
+        </label>
+        <textarea
+          id="client-reply"
+          className={textBox}
+          rows={5}
+          maxLength={MAX_MESSAGE_LENGTH}
+          value={reply}
+          onChange={(event) => setReply(event.target.value)}
+          aria-describedby="reply-notice"
+        />
+        <p id="reply-notice" className="text-sm">
+          The client&apos;s message and reply are sent to our server and to <strong>Groq</strong> to be read.
+          Your own answers are not sent.
+        </p>
+        {error && (
+          <p role="alert" className={alert}>
+            {error}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" className={primary} disabled={busy || empty}>
+            {busy ? "Reading the reply…" : "Compare"}
+          </button>
+          {props.offerSample && (
+            <button type="button" className={button} disabled={busy} onClick={() => setReply(SAMPLE_REPLY)}>
+              Use the sample reply
+            </button>
+          )}
+        </div>
+      </form>
+
+      {mode === "rules-only" && (
+        <p role="status" className={alert}>
+          The AI did not read this reply, so your answers were not compared. Read the reply yourself, or try
+          again.
+        </p>
+      )}
+
+      {mismatches && (
+        <section aria-label="Your answers against the reply" aria-live="polite" className="flex flex-col gap-3">
+          {answers.length === 0 && <p>You skipped the Commit step, so there is nothing to compare.</p>}
+          {mismatches.map((mismatch) => {
+            const decision = decisions.find((d) => d.id === mismatch.decisionId);
+            const answer = answers.find((a) => a.decisionId === mismatch.decisionId);
+            if (!decision || !answer) return null;
+            const yours = decision.options.find((o) => o.id === answer.optionId)?.label;
+            return (
+              <article key={mismatch.decisionId} className={`${card} ${wrongSure(mismatch) ? "border-4 border-red-600" : ""}`}>
+                <h3 className="font-semibold">{decision.label}</h3>
+                <p className="font-semibold">
+                  {wrongSure(mismatch) ? "You were sure, and it was wrong" : outcomeText[mismatch.outcome]}
+                </p>
+                <dl className="grid gap-2 sm:grid-cols-2">
+                  <div>
+                    <dt className="text-sm">You said ({answer.certainty === "sure" ? "Sure" : "Guessing"})</dt>
+                    <dd>{yours}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm">The client&apos;s words</dt>
+                    <dd>{mismatch.quote ? `“${mismatch.quote.text}”` : "Nothing on this"}</dd>
+                  </div>
+                </dl>
+              </article>
+            );
+          })}
+        </section>
+      )}
+
+      {record && record.total > 0 && (
+        <p className="text-sm">
+          Your private record on this browser: {record.total} Sure answer{record.total === 1 ? "" : "s"} turned
+          out wrong (
+          {Object.entries(record.byCategory).map(([category, n]) => `${category}: ${n}`).join(", ")}).
+        </p>
+      )}
+    </div>
+  );
 }
