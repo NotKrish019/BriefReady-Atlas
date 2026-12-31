@@ -79,26 +79,23 @@ Designed **mobile-first** with tactile cartoon visuals, smooth spring animations
       <sub>Up to 3 editable questions, blind spots first. One-tap copy.</sub>
     </td>
   </tr>
+</table>
+<table align="center">
   <tr>
-    <td align="center" width="25%">
+    <td align="center" width="33%">
       <img src="src/components/ui/illustrations/reveal.webp" width="130" alt="Reveal screen illustration"><br>
       <b>5 &middot; Reveal</b><br>
       <sub>Paste the client&rsquo;s reply to catch where <i>Sure</i> guesses failed.</sub>
     </td>
-    <td align="center" width="25%">
+    <td align="center" width="33%">
       <img src="src/components/ui/illustrations/brief.webp" width="130" alt="Brief screen illustration"><br>
       <b>6 &middot; Brief</b><br>
       <sub>Editable brief keeping client quotes &amp; <i>Your edit</i> clearly apart.</sub>
     </td>
-    <td align="center" width="25%">
+    <td align="center" width="33%">
       <img src="src/components/ui/illustrations/checklist.webp" width="130" alt="Checklist screen illustration"><br>
       <b>7 &middot; Start</b><br>
       <sub>Tasks split into <b>Start now</b> and <b>Wait</b> with exact blockers.</sub>
-    </td>
-    <td align="center" width="25%">
-      <img src="src/components/ui/illustrations/logo.webp" width="110" alt="BriefReady mascot logo"><br>
-      <b>Welcome</b><br>
-      <sub>Animated mascot intro, <i>Fredoka</i> wordmark &amp; zero-friction launch.</sub>
     </td>
   </tr>
 </table>
