@@ -37,8 +37,8 @@ screens, so you never call the rules yourself.
 
 **Please do not claim:**
 - that this is an accuracy score. The messages were invented by Claude, not written by real clients.
-- that the final version was tested with the real AI. Anika ran an earlier version on 31 December and found three unsafe
-  tasks, which were fixed. The fixed version still needs a run.
+- that it was tested widely with the real AI. On 31 December Anika's run found three unsafe tasks, which were fixed, and she
+  confirmed the fix on her law firm and logo messages.
 - that Safe Start was checked by hand by a person. Claude checked it at Janis's request.
 
 **Use of Claude:** Claude wrote the rules, tests and these notes for Janis's part, at Janis's request.

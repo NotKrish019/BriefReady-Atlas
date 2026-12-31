@@ -1,8 +1,9 @@
 # Testing Swastik's screens (task 3.2)
 
-**Status: 12 of 14 steps passed. Steps 12 and 13 need Krish's saving and Reveal parts.** Tested by Claude on 31 December 2026,
-at Janis's request, with Swastik's screens and Janis's rules running together in a real browser. Phone (375 px) and laptop
-(1366 px) sizes, sample and made-up data. No real phone or screen reader was used, and Google Fonts were switched off.
+**Status: all 14 steps passed.** Tested by Claude on 31 December 2026, at Janis's request, in a real browser at phone (375 px)
+and laptop (1366 px) sizes. Steps 1 to 11 and 14 used Swastik's screens with Janis's rules. Steps 12 and 13 used the whole
+app at phone size, with the sample answers in place of the AI. No real phone or screen reader was used, and Google Fonts
+were switched off.
 
 | # | Screen | Do this | It should | Result |
 |---|---|---|---|---|
@@ -15,23 +16,17 @@ at Janis's request, with Swastik's screens and Janis's rules running together in
 | 7 | Brief | Edit a confirmed field | Mark it "Your edit" and stop showing it as the client's words | Pass |
 | 8 | Brief | Copy, then paste elsewhere | Include every field, with "To be confirmed" where nothing is known | Pass |
 | 9 | Checklist | Open the sample | Put item cards under "Start now" and cake photos under "Wait" | Pass |
-| 10 | Checklist | Read the waiting task | Name the answer it needs, not an id such as `photo-supplier` | Pass, if Krish passes `decisions` |
+| 10 | Checklist | Read the waiting task | Name the answer it needs, not an id such as `photo-supplier` | Pass |
 | 11 | Checklist | Edit a task, then copy | Paste the edited text | Pass |
-| 12 | All (with Krish's saving) | Edit something, then reload | Keep the edit | Not tested yet |
-| 13 | All (with Krish's Reveal) | Edit something, then add the client's reply | Keep the edit and update the rest | Not tested yet |
+| 12 | All (with Krish's saving) | Edit something, then reload | Keep the edit | Pass |
+| 13 | All (with Krish's Reveal) | Edit something, then add the client's reply | Keep the edit and update the rest | Pass |
 | 14 | All | Clear a field completely | Not crash, and not show it as confirmed | Pass |
 
 Also passed: keyboard only with a visible focus, no sideways scrolling at 320 px and 200% zoom, very long words, and no
 browser errors.
+The requests the browser sent held none of the freelancer's answers or edits.
 
-## Small things for Swastik
-1. **Checklist:** if every task is emptied, "Copy checklist" still says "Copied" but clears the clipboard. Hide the button
-   when there is nothing to copy, as Questions already does.
-2. **Review:** a point with no decision shows the same sentence twice, because its label is its statement. Hide the
-   statement when `point.statement === point.label`.
-3. **Checklist:** a copied task that was edited has no "(my edit)", but the brief does. Add it so both work the same way.
-4. **Checklist:** both groups start at "Task 1", so a screen reader user hears two fields with the same name.
-
-## For Krish
-Pass `mode` to `QuestionList` and `decisions` to `Checklist`. Both are optional, so nothing fails if they are forgotten, but
-the screens then claim too much with the AI off, and cannot name the answers a task waits for.
+## Found and fixed
+Four small things were found in the first round, and Swastik has fixed them: copying an empty checklist, a sentence shown
+twice in Review, a missing "(my edit)" in the copied checklist, and two tasks with the same name for screen readers. Krish
+passes `mode` to `QuestionList` and `decisions` to `Checklist`.

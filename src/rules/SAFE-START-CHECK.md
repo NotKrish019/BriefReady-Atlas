@@ -26,8 +26,8 @@ Anika ran the rules with the real AI on 31 December and found three more tasks w
 options" and "vector files wanted" for a logo, and "5 page website" for a law firm. The rules treated them as recognised
 because the number of options, the file type and the number of pages were settled. That says nothing about what the work
 needs. Now only answers about scope and content make a task recognised, the finished product waits for every big question,
-and all logo work waits for the kind of logo and its style. These cases run in `anika-safe-start.test.ts`. **The fixed
-version has not yet been run with the real AI.**
+and all logo work waits for the kind of logo and its style. These cases run in `anika-safe-start.test.ts`. **Anika then ran
+the fixed version: the law firm and logo messages are right with the real AI, and all three tasks wait.**
 
 ## Still open
 - These are small sets written by Claude, not real clients. Do not present them as an accuracy score.

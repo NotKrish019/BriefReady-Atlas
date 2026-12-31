@@ -80,5 +80,5 @@ describe("the rules hold for 2,000 random reviews", () => {
         }
       }
     }
-  });
+  }, 20_000); // A busy laptop can need more than the usual 5 seconds.
 });

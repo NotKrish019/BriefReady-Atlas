@@ -54,7 +54,7 @@ keep exporting it from `index.ts`. They must be pure: no AI, network, storage or
 ## Phase 3: Test and finish (1 Jan)
 - [x] **3.1 Hand-check Safe Start** on at least five messages: no "start now" task may depend on an open answer. Write
   down the results, because Round 1 promised this proof.
-- [ ] **3.2 Test Swastik's work:** edit, copy and reload the brief, checklist and questions.
+- [x] **3.2 Test Swastik's work:** edit, copy and reload the brief, checklist and questions.
 - [x] **3.3 Write half a page** on how labels and blind spots are decided, and give it to Swastik.
 
 ## Prompt for each task
