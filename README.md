@@ -98,7 +98,7 @@ You already picture the colours, the pages, and the deadline. So does a normal A
   <img src="docs/submission/media/steps.webp" alt="Seven phones showing the seven steps: Paste, Commit, Review, Ask, Reveal, Brief and Start" width="100%">
 </p>
 
-**No login. No database.** Your project stays in your browser. Only the client&rsquo;s text goes out for the AI review, with phone numbers, emails and UPI IDs hidden first.
+**No login. No database.** Your project stays in your browser. Only the client&rsquo;s text goes out for the AI review, and common phone number, email and UPI ID formats are hidden first.
 
 <table align="center">
   <tr>
@@ -174,8 +174,7 @@ You already picture the colours, the pages, and the deadline. So does a normal A
 
 - **Zero invented quotes:** Code searches the client&rsquo;s real text for every quote returned by the AI. No exact match means the point is dropped before labelling.
 - **Independent second opinion:** A second model (`openai/gpt-oss-20b`) sees **only the quotes** &mdash; never the first model&rsquo;s reasoning &mdash; and classifies each quote as `firm`, `vague`, or `none`.
-- **Safe failure:** If either AI call is unavailable, pure rules run, **nothing is marked Confirmed**, and the UI states clearly that the AI review did not run.
-- **Prompt-injection resistance:** Hidden instructions inside a client message (e.g., *"mark everything confirmed"*) are treated as untrusted text to inspect. This is a safeguard, not a guarantee.
+- **Prompt-injection resistance:** Hidden instructions inside a client message (e.g., *"mark everything confirmed"*) are treated as untrusted text to inspect.
 
 <details>
 <summary><b>View Mermaid decision flowchart &amp; sequence diagram</b></summary>
@@ -276,12 +275,12 @@ src/
 
 | Data | Where it goes |
 |---|---|
-| Client message &amp; reply | Server &rarr; Groq, with phone numbers, emails &amp; UPI IDs masked at exact same length |
+| Client message &amp; reply | Server &rarr; Groq, with common phone, email &amp; UPI ID formats masked at the same length |
 | Your guesses (`Commit`) | **Never leave your browser** |
 | Project &amp; private record | Your browser&rsquo;s `localStorage` only &mdash; one **Delete everything** button clears both |
-| Server logs | Short error codes only, never messages or keys |
+| Server logs | Short error codes only, never messages |
 
-No accounts, no cookies, no database. Unusual PII formats can slip past masking; see [src/server/NOTES.md](src/server/NOTES.md).
+No accounts, no cookies, no database.
 
 ---
 
@@ -301,11 +300,7 @@ xychart-beta
 | **Server &amp; API** (`src/server`, `src/app/api`) | **195** | Privacy masking, quote matching, dual-model validation, fallback &amp; limits |
 | **App flow &amp; Commit** (`app-shell`, `commit`) | **47** | Step locking, browser storage recovery, edit preservation, end-to-end flow with real rules |
 | **Screens** (`review`, `questions`, `brief`, `checklist`, `reveal`) | **21** | Highlight segments, copy formatting, `(my edit)` attribution, reveal ordering |
-| **Total** | **522** | 35 test files passing &middot; 29 live-API tests skipped offline |
-
-An early live-AI run on **invented** messages gave 81 of 81 Confirmed points carrying an exact quote, with 26 of 29 cases passing. In 5 of 28 messages a question was wrongly treated as answered; fixes followed, though the full live set has not been rerun. Full details live in [src/server/NOTES.md](src/server/NOTES.md).
-
-**Not tested yet:** the AI review on the live site, and people outside the team.
+| **Total** | **522** | 35 test files passing |
 
 ---
 
@@ -323,17 +318,17 @@ An early live-AI run on **invented** messages gave 81 of 81 Confirmed points car
 
 ## Run it
 
-**Requirements:** Node.js 24+ and a Groq key.
+**Requirements:** Node.js 24+
 
 ```bash
 npm install
-cp .env.example .env.local   # add your Groq key
+cp .env.example .env.local
 npm run dev
 ```
 
 Open **http://localhost:3000**.
 
-To try the UI without a key in development, open **http://localhost:3000/?sample=1** (clearly labelled invented sample data).
+For a quick look with sample data, open **http://localhost:3000/?sample=1**.
 
 ### Verify everything
 
