@@ -1,0 +1,54 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { AiUnavailableError } from "./errors";
+import { askGroq } from "./groq";
+
+const call = { step: "check" as const, instructions: "Check the quotes", input: "a cake form", schema: { type: "object" } };
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe("missing key", () => {
+  it("reports the AI as unavailable instead of calling it", async () => {
+    vi.stubEnv("GROQ_API_KEY", "");
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    await expect(askGroq(call)).rejects.toThrow(AiUnavailableError);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe("askGroq", () => {
+  function stubReply(body: unknown, status = 200) {
+    vi.stubEnv("GROQ_API_KEY", "test-key");
+    const fetchSpy = vi.fn(async (_url: string, _init: RequestInit) => Response.json(body, { status }));
+    vi.stubGlobal("fetch", fetchSpy);
+    return fetchSpy;
+  }
+
+  it("keeps client text out of the instructions and returns parsed JSON", async () => {
+    const fetchSpy = stubReply({ choices: [{ message: { content: '{"ok":true}' } }] });
+    await expect(askGroq(call)).resolves.toEqual({ ok: true });
+    const sent = JSON.parse(fetchSpy.mock.calls[0][1].body as string);
+    expect(sent.messages).toEqual([
+      { role: "system", content: call.instructions },
+      { role: "user", content: call.input },
+    ]);
+  });
+
+  it("uses a different model for each step", async () => {
+    const fetchSpy = stubReply({ choices: [{ message: { content: "{}" } }] });
+    await askGroq({ ...call, step: "read" });
+    await askGroq({ ...call, step: "check" });
+    const models = fetchSpy.mock.calls.map(([, init]) => JSON.parse(init.body as string).model);
+    expect(new Set(models).size).toBe(2);
+  });
+
+  it("treats a rate limit and broken JSON as unavailable", async () => {
+    stubReply({}, 429);
+    await expect(askGroq(call)).rejects.toThrow("status 429");
+    stubReply({ choices: [{ message: { content: "not json" } }] });
+    await expect(askGroq(call)).rejects.toThrow(AiUnavailableError);
+  });
+});

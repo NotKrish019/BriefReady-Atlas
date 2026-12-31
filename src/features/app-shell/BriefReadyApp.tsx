@@ -1,0 +1,33 @@
+"use client";
+
+import { BriefEditor } from "@/features/brief/BriefEditor";
+import { Checklist } from "@/features/checklist/Checklist";
+import { CommitScreen } from "@/features/commit/CommitScreen";
+import { PasteScreen } from "@/features/paste/PasteScreen";
+import { QuestionList } from "@/features/questions/QuestionList";
+import { RevealScreen } from "@/features/reveal/RevealScreen";
+import { ReviewScreen } from "@/features/review/ReviewScreen";
+import { SAMPLE_ANALYSIS, SAMPLE_COMMIT_ANSWERS, SAMPLE_MESSAGE } from "@/shared/sample";
+
+const ignore = () => {};
+
+/**
+ * Phase 0: every screen on one page with sample data, so each owner can see
+ * their own part. Krish replaces this with the real step-by-step flow.
+ */
+export function BriefReadyApp() {
+  const { decisions, mode, points } = SAMPLE_ANALYSIS;
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
+      <h1 className="text-2xl font-bold">BriefReady</h1>
+      <p>Phase 0 build, showing sample data only.</p>
+      <PasteScreen onSubmit={ignore} />
+      <CommitScreen decisions={decisions} onDone={ignore} />
+      <ReviewScreen message={SAMPLE_MESSAGE} mode={mode} points={points} />
+      <QuestionList questions={[]} onChange={ignore} />
+      <RevealScreen message={SAMPLE_MESSAGE} decisions={decisions} answers={SAMPLE_COMMIT_ANSWERS} onReply={ignore} />
+      <BriefEditor fields={[]} onChange={ignore} />
+      <Checklist items={[]} />
+    </main>
+  );
+}
