@@ -12,5 +12,5 @@ export interface RevealScreenProps {
 }
 
 export function RevealScreen(_props: RevealScreenProps) {
-  return <Placeholder title="RevealScreen" owner="Swastik" />;
+  return <Placeholder title="RevealScreen" owner="Krish" />;
 }

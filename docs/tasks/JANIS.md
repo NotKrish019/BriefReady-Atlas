@@ -1,12 +1,11 @@
-# Janis: rules, logic and presentation
+# Janis: rules and logic
 
 **You build** the part that makes the decisions. AI only reads the message. Your code decides what is Confirmed, what is a
 blind spot, what to ask first, and what is safe to start.
-You also lead the demo and slides.
 
 | | |
 |---|---|
-| **Your folders** | `src/rules`, including `decision-lists`; `docs/submission` for the submission files |
+| **Your folder** | `src/rules`, including `decision-lists` |
 | **Do not edit** | Anything else. You may read everything |
 | **You depend on** | Nobody. `src/shared/sample.ts` has all the data you need |
 | **Waiting on you** | Anika needs 1.1 to 1.3. Krish needs 1.4 and 1.5 |
@@ -55,12 +54,8 @@ keep exporting it from `index.ts`. They must be pure: no AI, network, storage or
 ## Phase 3: Test and finish (1 Jan)
 - [ ] **3.1 Hand-check Safe Start** on at least five messages: no "start now" task may depend on an open answer. Write
   down the results, because Round 1 promised this proof.
-- [ ] **3.2 Test Swastik's work:** every screen on a phone and with only the keyboard, including editing, copying and reloading.
-- [ ] **3.3 Demo video.** Record the live site after 6 pm, when features stop changing. Show one blind spot from start
-  to finish.
-- [ ] **3.4 Slides or report** covering the problem, users, solution, workflow, technology and impact.
-- [ ] **3.5 Submission document:** test evidence, privacy, security, accessibility, known limits, roadmap, services used,
-  use of Claude, changes from the Round 1 plan, and each person's contribution. Use only real numbers.
+- [ ] **3.2 Test Swastik's work:** edit, copy and reload the brief, checklist and questions.
+- [ ] **3.3 Write half a page** on how labels and blind spots are decided, and give it to Swastik.
 
 ## Prompt for each task
 > I am Janis. Start task 1.3 in docs/tasks/JANIS.md. Write the tests first and show me they fail, then build it and explain each rule in simple words.

@@ -7,10 +7,10 @@ Edit only your own folders. If you need a change elsewhere, ask its owner.
 
 | Member | Owns |
 |---|---|
-| **Krish** | `src/features/app-shell` (app flow, saving, reply comparison); `src/app/page.tsx`; GitHub, deployment and user testing |
-| **Swastik** | All UI: `src/features/paste`, `commit`, `review`, `questions`, `reveal`, `brief`, `checklist`; `src/components/ui`; `src/app/globals.css` and `layout.tsx` |
+| **Krish** | `src/features/app-shell` (app flow, saving, reply comparison), `paste`, `commit`, `reveal`; `src/app/page.tsx` and `layout.tsx`; GitHub, deployment and user testing |
+| **Swastik** | `src/features/review`, `questions`, `brief`, `checklist`; `src/components/ui`; `src/app/globals.css`; `docs/submission`; demo video, slides and documents |
 | **Anika** | `src/server`, `src/app/api` |
-| **Janis** | `src/rules`, including `decision-lists`; `docs/submission`; demo and slides |
+| **Janis** | `src/rules`, including `decision-lists` |
 
 **Shared files:** `src/shared`, `package.json`, `package-lock.json` and `SPEC.md`. Krish makes these changes,
 after telling the team. Everyone builds against `src/shared/types.ts`, so a surprise change breaks other people's work.
@@ -29,6 +29,6 @@ Functions that say `notBuilt(...)` are waiting for the named owner.
 | Tester | Tests |
 |---|---|
 | Krish | Anika's AI review and fallback |
-| Swastik | Krish's app flow, saving and reply comparison |
+| Swastik | Krish's Paste, Commit, Reveal and app flow |
 | Anika | Janis's labels, blind spots and Safe Start |
-| Janis | Swastik's screens |
+| Janis | Swastik's review, questions, brief and checklist |

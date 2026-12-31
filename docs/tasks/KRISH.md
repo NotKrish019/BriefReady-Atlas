@@ -1,37 +1,40 @@
-# Krish: product lead and app logic
+# Krish: product lead and full-stack
 
-**You build** the app behind the screens: it moves the user from step to step, calls the server, saves the project and
-compares the client's reply. You also bring everyone's work together and put it live.
+**You build** the Paste, Commit and Reveal screens, and the app that connects everyone's work and puts it live.
 
 | | |
 |---|---|
-| **Your folders** | `src/features/app-shell`; `src/app/page.tsx` |
+| **Your folders** | `src/features/app-shell`, `paste`, `commit`, `reveal`; `src/app/page.tsx` and `layout.tsx` |
 | **Shared files only you change** | `src/shared`, `package.json`, `SPEC.md`, after telling the team |
-| **Do not edit** | The screens and shared look (Swastik), `src/rules` (Janis), `src/server` and `src/app/api` (Anika) |
-| **You depend on** | Swastik's screens, Janis's rules, Anika's API. Use the sample data until they are pushed |
+| **Do not edit** | Swastik's four screens, `src/components/ui` and `globals.css`, `src/rules` (Janis), `src/server` and `src/app/api` (Anika) |
+| **You depend on** | Swastik's shared look and screens, Janis's rules, Anika's API. Use the sample data until they are pushed |
 | **Waiting on you** | Everyone needs task 1.1 |
 
 ## Phase 1: Core (push by 31 Dec, 6 pm; live by 9 pm)
 - [ ] **1.1 GitHub.** Create the repo, push `main`, add the other three, send them the link.
-- [ ] **1.2 The flow.** Replace the Phase 0 page with real steps that show Swastik's screens one at a time. Handle going
-  back.
-- [ ] **1.3 Connect the review.** Paste calls `/api/analyse`. Pass the result through Janis's rules to the questions, brief
+- [ ] **1.2 Paste screen.** Text box with a character limit (`MAX_MESSAGE_LENGTH`), a "try a sample" button, a notice naming
+  Groq before anything is sent, and clear loading and error states.
+- [ ] **1.3 The flow.** Replace the Phase 0 page with real steps, one screen at a time. Handle going back.
+- [ ] **1.4 Connect the review.** Paste calls `/api/analyse`. Pass the result through Janis's rules to the questions, brief
   and checklist. Pass loading and errors to the screens.
-- [ ] **1.4 Saving.** Keep the project in browser storage, reuse the result when the same message is pasted, and add
+- [ ] **1.5 Saving.** Keep the project in browser storage, reuse the result when the same message is pasted, and add
   "Delete everything".
-- [ ] **1.5 Deploy.** Connect the repo to Vercel and add the Groq key there.
+- [ ] **1.6 Deploy.** Connect the repo to Vercel and add the Groq key there.
 
 **Done when:** on a phone, you can paste a message on the live site, see the review, and copy the questions.
 
 ## Phase 2: Improvements (push by 1 Jan, 12 noon)
-- [ ] **2.1 Hide the review.** Analysis runs after Paste, but nothing from it shows until Commit is done or skipped.
-- [ ] **2.2 Connect blind spots.** Keep the freelancer's answers in the browser and pass them only to `sortAnswers` and
+- [ ] **2.1 Commit screen.** Up to six decisions (`MAX_COMMIT_QUESTIONS`), highest impact first. The user taps an option,
+  then Sure or Guessing. Each can be skipped, and so can the whole step. Do not hint at what the client said.
+- [ ] **2.2 Hide the review.** Analysis runs after Paste, but nothing from it shows until Commit is done or skipped.
+- [ ] **2.3 Connect blind spots.** Keep the freelancer's answers in the browser and pass them only to `sortAnswers` and
   `compareReply`.
-- [ ] **2.3 Compare the reply.** Build `compareReply`, tests first. No reply on a decision is "still-open". A reply that
+- [ ] **2.4 Compare the reply.** Build `compareReply`, tests first. No reply on a decision is "still-open". A reply that
   fits no option is "compare".
-- [ ] **2.4 Connect Reveal.** Call `/api/reply` with decision ids only, then use `mergeReply` to refresh the review, brief
+- [ ] **2.5 Reveal screen.** A box for the client's reply, then the user's answer beside the client's words for each
+  decision. Make a wrong Sure answer stand out. "compare" means the user judges it themselves. Call `/api/reply` with decision ids only, then use `mergeReply` to refresh the review, brief
   and checklist, keeping any text the user edited.
-- [ ] **2.5 Private record.** Save in the browser how many Sure answers turned out wrong, and in which categories.
+- [ ] **2.6 Private record.** Save in the browser how many Sure answers turned out wrong, and in which categories.
 
 **Done when:** the sample reply shows that the Sure answer about photos was wrong, and no request to our server
 contains the freelancer's answers. Check this in the browser's Network tab.
@@ -40,7 +43,8 @@ contains the freelancer's answers. Check this in the browser's Network tab.
 - [ ] **3.1 User tests.** Aim for 10 client and builder pairs, as promised in Round 1. Start asking people on 31 Dec.
   Write down the real number, even if it is lower.
 - [ ] **3.2 Test Anika's work:** odd messages, very long ones, a phone number, and the AI switched off.
-- [ ] **3.3 Final check** of the live site on a phone and a laptop. Then submit.
+- [ ] **3.3 Clean up.** Once every screen is built, ask Swastik to delete `Placeholder.tsx`.
+- [ ] **3.4 Final check** of the live site on a phone and a laptop. Then submit.
 
 ## Prompt for each task
 > I am Krish. Start task 1.2 in docs/tasks/KRISH.md. Read the types it uses first, stay in my folders, and show me the result in the browser when it works.

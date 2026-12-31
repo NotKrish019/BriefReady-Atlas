@@ -46,7 +46,7 @@ Check everything the AI returns before using it: unknown ids, wrong types and in
   correct quote. The target is 100%, and you report the real number.
 - [ ] **3.2 Check the logs.** No message, quote or key may appear in them.
 - [ ] **3.3 Test Janis's work:** labels, blind spots and Safe Start on five messages.
-- [ ] **3.4 Write half a page** on the two AI calls, privacy and the fallback, and give it to Janis.
+- [ ] **3.4 Write half a page** on the two AI calls, privacy and the fallback, and give it to Swastik.
 
 ## Prompt for each task
 > I am Anika. Start task 1.3 in docs/tasks/ANIKA.md. Write the tests first, including awkward cases, then build it and explain in simple words how it stops invented quotes.

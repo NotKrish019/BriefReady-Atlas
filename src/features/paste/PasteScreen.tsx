@@ -10,5 +10,5 @@ export interface PasteScreenProps {
 }
 
 export function PasteScreen(_props: PasteScreenProps) {
-  return <Placeholder title="PasteScreen" owner="Swastik" />;
+  return <Placeholder title="PasteScreen" owner="Krish" />;
 }
