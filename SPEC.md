@@ -52,7 +52,6 @@ Judges compare the build with the plan, so explain these in the Round 2 write-up
 | Both AI calls use Groq instead of Gemini | Team decision. Each call uses a different model, so the second check is a separate reading |
 | Freelancer answers stay in the browser, not on our server | Stronger privacy, and simpler |
 | Reveal makes its own AI calls to read the reply | The plan did not list them |
-| Swastik and Janis swapped roles: Swastik has the interface and presentation, Janis has the rules | Team decision before the build started |
 | Claude also helps write code | The Round 1 disclosure covered only analysis and the form |
 
 ## Build order
