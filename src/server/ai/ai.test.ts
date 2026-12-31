@@ -56,6 +56,22 @@ describe("askGroq", () => {
     expect([0, 1, 2].map(keyOf)).toEqual(["Bearer test-key", "Bearer second-key", "Bearer test-key"]);
   });
 
+  it("tries once more, with less thinking, when Groq got no valid JSON from the model", async () => {
+    const fetchSpy = stubReply({ error: { code: "json_validate_failed" } }, 400);
+    await expect(askGroq(call)).rejects.toThrow("status 400");
+    const efforts = fetchSpy.mock.calls.map(([, init]) => JSON.parse(init.body as string).reasoning_effort);
+    expect(efforts).toEqual(["medium", "low"]);
+    fetchSpy.mockResolvedValueOnce(Response.json({}, { status: 400 }));
+    fetchSpy.mockResolvedValueOnce(Response.json({ choices: [{ message: { content: '{"ok":true}' } }] }));
+    await expect(askGroq(call)).resolves.toEqual({ ok: true });
+  });
+
+  it("does not repeat a request after a rate limit", async () => {
+    const fetchSpy = stubReply({}, 429);
+    await expect(askGroq(call)).rejects.toThrow("status 429");
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
   it("treats a rate limit and broken JSON as unavailable", async () => {
     stubReply({}, 429);
     await expect(askGroq(call)).rejects.toThrow("status 429");

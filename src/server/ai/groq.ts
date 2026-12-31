@@ -27,12 +27,14 @@ export async function askGroq({ step, instructions, input, schema }: JsonCall): 
   if (!apiKey) throw new AiUnavailableError("GROQ_API_KEY is not set");
 
   try {
-    const response = await fetch(ENDPOINT, {
+    const signal = AbortSignal.timeout(AI_TIMEOUT_MS); // One limit for both tries.
+    const send = (effort: "medium" | "low") => fetch(ENDPOINT, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: MODELS[step](),
         temperature: 0,
+        reasoning_effort: effort,
         max_completion_tokens: MAX_ANSWER_TOKENS,
         messages: [
           { role: "system", content: instructions },
@@ -43,8 +45,11 @@ export async function askGroq({ step, instructions, input, schema }: JsonCall): 
           json_schema: { name: "result", strict: true, schema },
         },
       }),
-      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+      signal,
     });
+    let response = await send("medium");
+    // Groq answers 400 when the model writes no valid JSON, for example after thinking for too long.
+    if (response.status === 400) response = await send("low");
     if (!response.ok) throw new AiUnavailableError(`status ${response.status}`);
     const body = await response.json();
     return JSON.parse(body.choices[0].message.content);
