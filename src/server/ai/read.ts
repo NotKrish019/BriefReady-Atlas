@@ -22,10 +22,11 @@ greetings, contact details and questions about the freelancer's price.
 - quoteText: copy the client's words exactly, letter for letter, in one unbroken piece. Keep spelling mistakes,
   capitals and stars. Quote the whole thought, including words that change it, such as "not", "don't think", "maybe",
   "unless" and "if". Never quote "we need X" out of "I don't think we need X".
-- statement: the same thing in a few plain words, adding nothing.
-- kind: goal, deliverable, feature, constraint, date or responsibility.
-- decisionId: the id of the listed decision that the quote answers, fully or partly. Use null when the quote only
-  mentions the topic. Wanting photos does not say who supplies them. The date of an event is not a deadline unless the
+- statement: the same thing in at most ten plain words, adding nothing. It is shown as a heading.
+- kind: only goal, deliverable, feature, constraint, date or responsibility. Payment terms are a constraint.
+- decisionId: the id of the listed decision that the quote settles, so nobody would still need to ask that question. Use
+  null when the quote only mentions the topic or answers a small part of it. Wanting photos, or saying which photos, does
+  not say who supplies them. Naming one page or one feature does not say how many pages there are. The date of an event is not a deadline unless the
   client says the work is needed by then.
 - settled: true when the client has clearly said it and a builder could act on it. A want is settled only if it names what
   should be made or done. "Something for my shop, like the famous brands" names nothing, so it is not settled. Asking the freelancer to do something
@@ -33,6 +34,10 @@ greetings, contact details and questions about the freelancer's price.
   could mean two different things. A deadline tied to a private event with no date given ("before we move house") is not
   settled, because the freelancer cannot know when that is. It is also false when the client says something is decided, agreed or confirmed but
   not what the answer is ("the colours are finalised").
+
+If two parts of this text contradict each other, so that both cannot be true ("we will write the text" and later "please
+write the text for us"), return both points with settled false and the same decisionId. Two different wishes are not a
+contradiction.
 
 Words of taste, such as "elegant", "cool", "clean" or "fast", have no fixed meaning. Give each its own point that quotes
 only that word or phrase, with settled false. Leave the word out of every other statement: "a cool booking page" gives
@@ -49,7 +54,7 @@ function mark(name: "message" | "reply", text: string): string {
 const pointFields = {
   quoteText: { type: "string" },
   statement: { type: "string" },
-  kind: { type: "string", enum: KINDS },
+  kind: { type: "string" }, // No enum here: Groq throws the whole answer away over one wrong kind.
   decisionId: { type: ["string", "null"] },
   settled: { type: "boolean" },
 };
@@ -70,7 +75,7 @@ export interface ReplyPoint extends ExtractedPoint {
 /** AI call 1 on the first message. The text must already be masked. */
 export async function readMessage(maskedMessage: string): Promise<MessageReading> {
   const lists = PROJECT_TYPES.map((type) =>
-    `${type}:\n${DECISION_LISTS[type].map(({ id, clientQuestion }) => `- ${id}: ${clientQuestion}`).join("\n")}`);
+    `${type}:\n${DECISION_LISTS[type].map(({ id, label, clientQuestion }) => `- ${id}: ${label}. ${clientQuestion}`).join("\n")}`);
   const answer = await askGroq({
     step: "read",
     instructions: `You read a client's message to a freelancer.\n${RULES}
@@ -151,13 +156,28 @@ function pointsOutsideOrders(answer: unknown): Fields[] {
     !isText(quoteText) || !orders.some((order) => order.includes(quoteText.trim()) || quoteText.includes(order.trim())));
 }
 
+/**
+ * The AI lists each word of taste, such as "modern", as its own short unsettled point. A statement that still
+ * contains one is not settled either, or "a modern website" would be Confirmed.
+ */
+function findTasteWords(rawPoints: Fields[]): (statement: string) => boolean {
+  const words = rawPoints.flatMap(({ quoteText, settled }) =>
+    settled === false && isText(quoteText) && quoteText.trim().split(/\s+/).length <= 2 ? [quoteText.trim()] : []);
+  const patterns = words.map((word) =>
+    new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{M}\\p{N}])`, "iu"));
+  return (statement) => patterns.some((pattern) => pattern.test(statement));
+}
+
 /** Drops broken points, and gives the rest our own ids. "p" and "r" keep the message and the reply apart. */
 function keepValidPoints(rawPoints: Fields[], prefix: "p" | "r", decisions: Decision[]) {
+  const repeatsTaste = findTasteWords(rawPoints);
   const valid = rawPoints.flatMap((raw) => {
     const { quoteText, statement, kind, settled, decisionId } = raw;
-    if (!isText(quoteText) || !isText(statement) || !isOneOf(KINDS, kind) || typeof settled !== "boolean") return [];
+    if (!isText(quoteText) || !isText(statement) || !isText(kind) || typeof settled !== "boolean") return [];
     const known = decisions.find((decision) => decision.id === decisionId)?.id ?? null;
-    return [{ raw, quoteText, statement, kind, settled, decisionId: known }];
+    // An unknown kind becomes the one that never turns into a task.
+    const safeKind = isOneOf(KINDS, kind) ? kind : "constraint";
+    return [{ raw, quoteText, statement, kind: safeKind, settled: settled && !repeatsTaste(statement), decisionId: known }];
   });
   // If a very long message has too many points, the ones that answer a decision are kept first.
   const kept = new Set(valid.toSorted((a, b) => Number(b.decisionId !== null) - Number(a.decisionId !== null)).slice(0, MAX_POINTS));

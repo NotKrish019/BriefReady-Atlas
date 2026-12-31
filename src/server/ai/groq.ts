@@ -9,6 +9,9 @@ const MAX_ANSWER_TOKENS = 4000;
 /** Above this length, a model that thinks for long runs out of room before it answers. */
 const LONG_INPUT = 2500;
 
+/** A visitor can wait this long when Groq's limit for the minute is full. A used-up day means a far longer wait. */
+const LONGEST_WAIT_SECONDS = 8;
+
 const MODELS = {
   read: () => process.env.GROQ_READ_MODEL || "openai/gpt-oss-120b",
   check: () => process.env.GROQ_CHECK_MODEL || "openai/gpt-oss-20b",
@@ -53,6 +56,11 @@ export async function askGroq({ step, instructions, input, schema }: JsonCall): 
     let response = await send(input.length > LONG_INPUT ? "low" : "medium");
     // Groq answers 400 when the model writes no valid JSON, for example after thinking for too long.
     if (response.status === 400) response = await send("low");
+    const wait = Number(response.headers.get("retry-after"));
+    if (response.status === 429 && wait > 0 && wait <= LONGEST_WAIT_SECONDS) {
+      await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+      response = await send("low");
+    }
     if (!response.ok) throw new AiUnavailableError(`status ${response.status}`);
     const body = await response.json();
     return JSON.parse(body.choices[0].message.content);

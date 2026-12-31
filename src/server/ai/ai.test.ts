@@ -72,7 +72,21 @@ describe("askGroq", () => {
     expect(JSON.parse(fetchSpy.mock.calls[0][1].body as string).reasoning_effort).toBe("low");
   });
 
-  it("does not repeat a request after a rate limit", async () => {
+  it("waits and tries again when Groq says the wait is only seconds", async () => {
+    const fetchSpy = stubReply({ choices: [{ message: { content: '{"ok":true}' } }] });
+    fetchSpy.mockResolvedValueOnce(Response.json({}, { status: 429, headers: { "retry-after": "0.01" } }));
+    await expect(askGroq(call)).resolves.toEqual({ ok: true });
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not wait when the day's allowance is used up", async () => {
+    const fetchSpy = stubReply({});
+    fetchSpy.mockResolvedValue(Response.json({}, { status: 429, headers: { "retry-after": "840" } }));
+    await expect(askGroq(call)).rejects.toThrow("status 429");
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not repeat a request after a rate limit with no waiting time", async () => {
     const fetchSpy = stubReply({}, 429);
     await expect(askGroq(call)).rejects.toThrow("status 429");
     expect(fetchSpy).toHaveBeenCalledTimes(1);

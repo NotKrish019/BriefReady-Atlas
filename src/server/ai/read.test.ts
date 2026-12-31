@@ -48,12 +48,38 @@ describe("readMessage", () => {
   it.each([
     ["not an object", "text"],
     ["no quote", { ...aiPoint("a"), quoteText: undefined }],
-    ["wrong kind", aiPoint("a", { kind: "joke" })],
+    ["kind is not text", aiPoint("a", { kind: 5 })],
     ["settled is not true or false", aiPoint("a", { settled: "yes" })],
     ["empty statement", aiPoint("a", { statement: " " })],
   ])("drops a broken point: %s", async (_case, point) => {
     const { result } = read(website(point, aiPoint("good")));
     expect((await result).points.map((kept) => kept.quoteText)).toEqual(["good"]);
+  });
+
+  it("keeps a point with a made-up kind, as a plain requirement that never becomes a task", async () => {
+    const { result } = read(website(aiPoint("pay per episode", { kind: "payment" })));
+    expect((await result).points).toMatchObject([{ quoteText: "pay per episode", kind: "constraint" }]);
+  });
+
+  it("does not let a statement repeat a word of taste that the AI itself called unsettled", async () => {
+    const { result } = read(website(
+      aiPoint("a modern site", { statement: "Wants a Modern site" }), aiPoint("modern", { settled: false }),
+      aiPoint("modernise the menu", { statement: "modernise the menu" }), aiPoint("a cake form"),
+    ));
+    expect((await result).points.map((point) => point.settled)).toEqual([false, false, true, true]);
+  });
+
+  it("ignores longer unsettled quotes, which are not words of taste", async () => {
+    const { result } = read(website(aiPoint("a blog"), aiPoint("maybe we also want a blog", { settled: false, statement: "a blog" })));
+    expect((await result).points[0].settled).toBe(true);
+  });
+
+  it("tells the AI what each decision is about, not only its question", async () => {
+    const { sent, result } = read(website());
+    await result;
+    const { DECISION_LISTS } = await import("../testing/stand-in-lists");
+    const [{ id, label, clientQuestion }] = DECISION_LISTS.website;
+    expect(sent[0].instructions).toContain(`- ${id}: ${label}. ${clientQuestion}`);
   });
 
   it("keeps at most 40 points, and never cuts one that answers a decision to make room", async () => {
