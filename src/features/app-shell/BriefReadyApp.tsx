@@ -257,8 +257,11 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
               Back: {previous.title}
             </Button>
           )}
-          {next && step !== "paste" && step !== "commit" && (
-            <Button onClick={() => go(next.step)}>Next: {next.title}</Button>
+          {next && step !== "commit" && (
+            // From Paste this returns to the saved project. Submitting the message again would drop the reply.
+            <Button variant={step === "paste" ? "secondary" : "primary"} onClick={() => go(next.step)}>
+              {step === "paste" ? "Continue" : "Next"}: {next.title}
+            </Button>
           )}
         </div>
 

@@ -37,6 +37,18 @@ describe("keeping the user's edits", () => {
     expect(keepBriefEdits(twins, [open])).toEqual([...twins, open]);
   });
 
+  it("does not move an edit onto a different field or task that reused its id", () => {
+    const field = { ...SAMPLE_BRIEF[0], id: "r1", label: "Photos", value: "Mine", editedByUser: true };
+    const other = { ...field, label: "Deadline", value: "May", editedByUser: false };
+    expect(keepBriefEdits([other], [field])).toEqual([other, { ...field, id: "kept-r1" }]);
+
+    const task = { ...SAMPLE_CHECKLIST[0], id: "r1", task: "Mine", editedByUser: true };
+    const otherTask = { ...task, task: "Theirs", quote: { ...task.quote, text: "something else" }, editedByUser: false };
+    const merged = keepChecklistEdits([otherTask], [task]);
+    expect(merged[0]).toEqual(otherTask);
+    expect(merged[1]).toMatchObject({ id: "kept-r1", task: "Mine", status: "wait" });
+  });
+
   it("returns the new result when nothing was edited", () => {
     expect(keepBriefEdits(SAMPLE_BRIEF, null)).toEqual(SAMPLE_BRIEF);
   });
