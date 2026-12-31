@@ -1,0 +1,107 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { aiPoint, fakeGroq } from "../testing/fake-groq";
+import { AiUnavailableError } from "./errors";
+import { readMessage, readReply } from "./read";
+
+vi.mock("@/rules/decision-lists", () => import("../testing/stand-in-lists"));
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+const read = (answer: unknown) => {
+  const sent = fakeGroq({ read: answer });
+  return { sent, result: readMessage("I want a cake form") };
+};
+const website = (...points: unknown[]) => ({ projectType: "website", generalDecisionIds: [], points });
+
+describe("readMessage", () => {
+  it("returns the points with our own ids and the list for that project type", async () => {
+    const { result } = read(website(aiPoint("a cake form", { decisionId: "ordering" }), aiPoint("cake")));
+    const { projectType, decisions, points } = await result;
+    expect(projectType).toBe("website");
+    expect(decisions.map((item) => item.id)).toContain("ordering");
+    expect(points.map((point) => point.id)).toEqual(["p1", "p2"]);
+    expect(points[0]).toMatchObject({ quoteText: "a cake form", decisionId: "ordering", settled: true });
+  });
+
+  it("sends the client's text only as text to read, never inside our instructions", async () => {
+    const { sent, result } = read(website());
+    await result;
+    expect(sent[0].input).toBe("I want a cake form");
+    expect(sent[0].instructions).not.toContain("I want a cake form");
+    expect(sent[0].instructions).toContain("ordering");
+  });
+
+  it("keeps a point but drops a decision id that is made up or from another list", async () => {
+    const { result } = read(website(aiPoint("a", { decisionId: "invented" }), aiPoint("b", { decisionId: "logo-files" })));
+    expect((await result).points.map((point) => point.decisionId)).toEqual([null, null]);
+  });
+
+  it.each([
+    ["not an object", "text"],
+    ["no quote", { ...aiPoint("a"), quoteText: undefined }],
+    ["wrong kind", aiPoint("a", { kind: "joke" })],
+    ["settled is not true or false", aiPoint("a", { settled: "yes" })],
+    ["empty statement", aiPoint("a", { statement: " " })],
+  ])("drops a broken point: %s", async (_case, point) => {
+    const { result } = read(website(point, aiPoint("good")));
+    expect((await result).points.map((kept) => kept.quoteText)).toEqual(["good"]);
+  });
+
+  it("keeps at most 20 points", async () => {
+    const { result } = read(website(...Array.from({ length: 50 }, () => aiPoint("a"))));
+    expect((await result).points).toHaveLength(20);
+  });
+
+  it.each([null, [], {}, { projectType: "castle", points: [] }, { projectType: "website", points: "none" }])(
+    "treats a useless answer as the AI being unavailable: %j",
+    async (answer) => { await expect(read(answer).result).rejects.toThrow(AiUnavailableError); },
+  );
+});
+
+describe("unusual projects", () => {
+  const other = (generalDecisionIds: unknown) => read({ projectType: "other", generalDecisionIds, points: [] }).result;
+
+  it("uses the decisions the AI picked from our general list, dropping unknown ids and repeats", async () => {
+    const { decisions } = await other(["gen-format", "invented", "gen-format", "ordering", 7, "gen-payment"]);
+    expect(decisions.map((item) => item.id)).toEqual(["gen-format", "gen-payment"]);
+  });
+
+  it("never uses more than eight", async () => {
+    const all = ["deadline", "amount", "materials", "format", "payment", "changes", "approver", "style", "privacy", "extras"];
+    expect((await other(all.map((id) => `gen-${id}`))).decisions).toHaveLength(8);
+  });
+
+  it.each([[[]], [["invented"]], ["none"]])("falls back to our most important ones when it picks nothing useful: %j", async (ids) => {
+    const { decisions } = await other(ids);
+    expect(decisions).toHaveLength(8);
+    expect(decisions[0].impact).toBe(3);
+  });
+});
+
+describe("readReply", () => {
+  const decisions = async () => (await import("../testing/stand-in-lists")).findDecisions(["ordering", "photo-supplier"]);
+
+  it("returns points with r ids and only options that belong to the decision", async () => {
+    fakeGroq({ read: { points: [
+      aiPoint("send an enquiry", { decisionId: "ordering", optionId: "enquiry" }),
+      aiPoint("you do photos", { decisionId: "photo-supplier", optionId: "enquiry" }),
+      aiPoint("a blog", { optionId: "enquiry" }),
+      aiPoint("in May", { decisionId: "deadline", optionId: "flexible" }),
+    ] } });
+    const points = await readReply("message", "reply", await decisions());
+    expect(points.map(({ id, decisionId, optionId }) => [id, decisionId, optionId])).toEqual([
+      ["r1", "ordering", "enquiry"], ["r2", "photo-supplier", null], ["r3", null, null], ["r4", null, null],
+    ]);
+  });
+
+  it("keeps both client texts out of the instructions", async () => {
+    const sent = fakeGroq({ read: { points: [] } });
+    await readReply("FIRST TEXT", "SECOND TEXT", await decisions());
+    expect(sent[0].input).toContain("FIRST TEXT");
+    expect(sent[0].input).toContain("SECOND TEXT");
+    expect(sent[0].instructions).not.toMatch(/FIRST TEXT|SECOND TEXT/);
+  });
+});
