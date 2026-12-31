@@ -98,4 +98,31 @@ describe("askGroq", () => {
     stubReply({ choices: [{ message: { content: "not json" } }] });
     await expect(askGroq(call)).rejects.toThrow(AiUnavailableError);
   });
+
+  it("rotates through comma-separated keys round-robin and falls over on 429", async () => {
+    vi.stubEnv("GROQ_API_KEYS", "key-a, key-b, key-c");
+    const fetchSpy = vi.fn(async (_url: string, _init: RequestInit) =>
+      Response.json({ choices: [{ message: { content: '{"ok":true}' } }] }),
+    );
+    vi.stubGlobal("fetch", fetchSpy);
+    const keyOf = (index: number) => new Headers(fetchSpy.mock.calls[index][1].headers).get("Authorization");
+
+    await askGroq({ ...call, step: "read" });
+    await askGroq({ ...call, step: "read" });
+    await askGroq({ ...call, step: "read" });
+    expect([0, 1, 2].map(keyOf)).toEqual(["Bearer key-a", "Bearer key-b", "Bearer key-c"]);
+
+    fetchSpy.mockResolvedValueOnce(Response.json({}, { status: 429, headers: { "retry-after": "840" } }));
+    fetchSpy.mockResolvedValueOnce(Response.json({ choices: [{ message: { content: '{"rotated":true}' } }] }));
+    await expect(askGroq({ ...call, step: "read" })).resolves.toEqual({ rotated: true });
+    expect([3, 4].map(keyOf)).toEqual(["Bearer key-a", "Bearer key-b"]);
+  });
+
+  it("fails with status 429 when every key in the pool is exhausted", async () => {
+    vi.stubEnv("GROQ_API_KEYS", "key-x,key-y");
+    const fetchSpy = vi.fn(async () => Response.json({}, { status: 429, headers: { "retry-after": "840" } }));
+    vi.stubGlobal("fetch", fetchSpy);
+    await expect(askGroq({ ...call, step: "read" })).rejects.toThrow("status 429");
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
 });
