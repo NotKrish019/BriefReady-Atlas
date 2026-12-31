@@ -1,10 +1,11 @@
 "use client";
 
 import type { StaticImageData } from "next/image";
-import { Fragment, useId, useRef, type PointerEvent, type ReactNode } from "react";
+import { Fragment, useContext, useId, useRef, type PointerEvent, type ReactNode } from "react";
 import { displayFont } from "./font";
 import { Icon, type IconName } from "./Icon";
 import { Illustration } from "./Illustration";
+import { ClientMessage, MessagePeek } from "./MessagePeek";
 import { order } from "./motion";
 
 export interface ScreenFrameProps {
@@ -34,6 +35,7 @@ const CLOUD =
  */
 export function ScreenFrame({ step, title, intro, illustration, icon, action, children }: ScreenFrameProps) {
   const titleId = useId();
+  const message = useContext(ClientMessage);
   const sky = useRef<HTMLDivElement>(null);
 
   /** The picture leans towards the mouse. The styles that use --mx and --my are off for reduced motion. */
@@ -77,6 +79,7 @@ export function ScreenFrame({ step, title, intro, illustration, icon, action, ch
           <p className="mt-2.5 text-balance text-muted @4xl:mt-3 @4xl:text-lg @4xl:text-foreground">{intro}</p>
         </header>
         <div className="@4xl:relative @4xl:-mt-10 @4xl:animate-rise @4xl:rounded-t-[50%_3.5rem] @4xl:bg-surface @4xl:px-10 @4xl:pt-14 @4xl:pb-10">
+          {message && <MessagePeek message={message} />}
           <div className="mx-auto max-w-6xl">{children}</div>
         </div>
       </div>

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { displayFont } from "@/components/ui/font";
 import { buzz } from "@/components/ui/haptics";
 import { Icon } from "@/components/ui/Icon";
+import { ClientMessage } from "@/components/ui/MessagePeek";
 import { TopBar } from "@/components/ui/TopBar";
 import { BriefEditor } from "@/features/brief/BriefEditor";
 import { Checklist } from "@/features/checklist/Checklist";
@@ -224,6 +225,8 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
         <p className={`${alert} mx-4 mt-3`}>Sample data mode: invented results, not an AI reading.</p>
       )}
 
+      {/* The plan keeps the client's words at hand. Commit is left out: it is answered from memory. */}
+      <ClientMessage value={analysis && !["paste", "commit", "review"].includes(step) ? project.message : null}>
       <div ref={screen} className="flex-1 bg-surface">
       {step === "paste" && (
         <PasteScreen
@@ -295,16 +298,10 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
         ))}
 
       </div>
+      </ClientMessage>
 
       <footer className="mt-auto w-full border-t-2 border-line bg-surface px-5 py-6 lg:px-10">
         <div className="mx-auto flex max-w-6xl flex-col gap-5">
-          {/* The plan keeps the client's words at hand. Commit is left out: it is answered from memory. */}
-          {analysis && !["paste", "commit", "review"].includes(step) && (
-            <details className="rounded-card border-[2px] border-line bg-surface px-4 py-2">
-              <summary className="min-h-11 cursor-pointer content-center font-bold">Client&apos;s message</summary>
-              <p className="pt-1 pb-2 break-words whitespace-pre-wrap">{project.message}</p>
-            </details>
-          )}
           {(previous || (next && step !== "commit") || step === "start") && (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>

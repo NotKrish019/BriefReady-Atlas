@@ -8,7 +8,7 @@ export function FilledBar({ filled, total }: { filled: number; total: number }) 
   if (total === 0) return null;
   return (
     <div className="relative mx-auto max-w-xl">
-      <p className="mb-2 flex items-baseline justify-between font-bold">
+      <p className="mb-2 flex items-baseline justify-between pr-5 font-bold lg:pr-0">
         <span>{filled === total ? "All filled in!" : `${total - filled} still open`}</span>
         <span>
           <span key={filled} className="inline-block animate-tick text-2xl font-extrabold">{filled}</span> of {total} filled in
