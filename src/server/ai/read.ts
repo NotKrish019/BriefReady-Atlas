@@ -1,6 +1,6 @@
 import "server-only";
 import { DECISION_LISTS } from "@/rules/decision-lists";
-import type { Decision, ExtractedPoint, PointKind, ProjectType } from "@/shared/types";
+import type { Decision, DecisionOption, ExtractedPoint, PointKind, ProjectType } from "@/shared/types";
 import { AiUnavailableError } from "./errors";
 import { askGroq } from "./groq";
 import { type Fields, isFields, isOneOf, isText, listFrom, objectSchema } from "./validate";
@@ -168,13 +168,27 @@ function findTasteWords(rawPoints: Fields[]): (statement: string) => boolean {
   return (statement) => patterns.some((pattern) => pattern.test(statement));
 }
 
+const SAYS_NO = /^(?:\S+\s+){0,2}(?:no|not|never|none|\w+n['’]t)\b(?!\s+(?:more|less|later|over)\b)/i;
+
+/**
+ * "No online payment" rules out one way to order, but does not say which one they want. So a plain no settles a
+ * question only if it has just two answers, or an answer that is itself a no, such as "No fixed date".
+ */
+export function canSettle(statement: string, options: DecisionOption[]): boolean {
+  const parts = statement.split(/[,;.]|\b(?:but|only)\b/i).map((part) => part.trim()).filter(Boolean);
+  const isPlainNo = parts.every((part) => SAYS_NO.test(part) && !/\d/.test(part));
+  return !isPlainNo || options.length <= 2 || options.some(({ label }) => /^(?:no|none)\b/i.test(label));
+}
+
 /** Drops broken points, and gives the rest our own ids. "p" and "r" keep the message and the reply apart. */
 function keepValidPoints(rawPoints: Fields[], prefix: "p" | "r", decisions: Decision[]) {
   const repeatsTaste = findTasteWords(rawPoints);
   const valid = rawPoints.flatMap((raw) => {
     const { quoteText, statement, kind, settled, decisionId } = raw;
     if (!isText(quoteText) || !isText(statement) || !isText(kind) || typeof settled !== "boolean") return [];
-    const known = decisions.find((decision) => decision.id === decisionId)?.id ?? null;
+    const decision = decisions.find((item) => item.id === decisionId);
+    const isChosen = decision?.options.some((option) => option.id === raw.optionId); // Only a reply has optionId.
+    const known = decision && (isChosen || canSettle(statement, decision.options)) ? decision.id : null;
     // An unknown kind becomes the one that never turns into a task.
     const safeKind = isOneOf(KINDS, kind) ? kind : "constraint";
     return [{ raw, quoteText, statement, kind: safeKind, settled: settled && !repeatsTaste(statement), decisionId: known }];

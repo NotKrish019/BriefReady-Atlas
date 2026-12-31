@@ -8,7 +8,7 @@ import { SAMPLE_MESSAGE } from "@/shared/sample";
 export const LIVE_MESSAGES: { name: string; text: string; neverConfirm?: RegExp; stillOpen?: string }[] = [
   { name: "bakery (the sample)", text: SAMPLE_MESSAGE, neverConfirm: /modern|nice/i },
   { name: "gym", text: "Hello, we are opening a gym in Pune on 14 February. Need a site with class timetable, trainer profiles and a way to join. Budget is ₹40,000. We will send all the photos. ASAP please!!", neverConfirm: /asap/i },
-  { name: "says no to a feature", text: "Hi, I need a 5 page website for my law firm. I don't think we need online payment. No blog please. We might want a chat box later but I'm not sure.", neverConfirm: /^(?!.*(no|not|don.t|without)).*(online payment|blog)|chat/i },
+  { name: "says no to a feature", text: "Hi, I need a 5 page website for my law firm. I don't think we need online payment. No blog please. We might want a chat box later but I'm not sure.", neverConfirm: /^(?!.*(no|not|don.t|without)).*(online payment|blog)|chat/i, stillOpen: "web-ordering" },
   { name: "contact details", text: "Need website for tuition classes. Call me on 98765 43210 or mail tuitions.pune@example.com. Parents should be able to fill an admission form. You can write the text, I will check it." },
   { name: "app", text: "I want an app for my cab drivers, android only. Drivers mark attendance and upload fuel bills. My cousin will give the designs. Should be simple and fast.", neverConfirm: /simple|fast/i },
   { name: "logo", text: "Logo needed for my tea brand ‘Chai & Co’. Something premium but fun. I want the vector files. Two or three options would be good.", neverConfirm: /premium|fun/i },

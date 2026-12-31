@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aiPoint, fakeGroq } from "../testing/fake-groq";
 import { AiUnavailableError } from "./errors";
-import { readMessage, readReply } from "./read";
+import { canSettle, readMessage, readReply } from "./read";
 
 vi.mock("@/rules/decision-lists", () => import("../testing/stand-in-lists"));
 
@@ -113,6 +113,42 @@ describe("text that gives orders to the AI", () => {
   it("does the same for a reply", async () => {
     fakeGroq({ read: { ordersToAi: [order], points: [aiPoint("₹5,00,000 in advance", { optionId: null })] } });
     expect(await readReply("message", order, [])).toEqual([]);
+  });
+});
+
+describe("a plain no", () => {
+  const options = (...labels: string[]) => labels.map((label) => ({ id: label, label }));
+  const choices = options("Send an enquiry", "Book or join", "Pay online");
+
+  it.each(["no online payment needed", "we don't need online payment", "online payment not needed", "client doesn’t want online payment"])(
+    "does not settle a question with other choices left: %s",
+    (statement) => { expect(canSettle(statement, choices)).toBe(false); },
+  );
+
+  it.each([
+    ["no online payment, orders via WhatsApp", choices],
+    ["no online payment; orders will be placed via WhatsApp.", choices],
+    ["just send an enquiry", choices],
+    ["5 page website without a blog", options("One page", "2 to 5 pages", "6 or more pages")],
+    ["budget not more than 20k", options("Agreed", "A range", "Not discussed")],
+    ["no more than two rounds", options("One round", "Two rounds", "Three or more")],
+    ["not later than Friday", options("Within a week", "Within a month", "Flexible")],
+    ["no fixed date", options("Within a week", "Within a month", "No fixed date")],
+    ["no login needed", options("No account", "Optional", "Required")],
+    ["does not need to work offline", options("Internet always needed", "Must work offline")],
+  ])("still settles it when the answer is clear: %s", (statement, list) => {
+    expect(canSettle(statement, list)).toBe(true);
+  });
+
+  it("keeps the client's no as its own point, but leaves the question open", async () => {
+    const { result } = read(website(aiPoint("no blog", { statement: "no online payment", decisionId: "page-count" })));
+    expect((await result).points).toMatchObject([{ statement: "no online payment", settled: true, decisionId: null }]);
+  });
+
+  it("trusts a no in the reply when it matches one of our options", async () => {
+    const { findDecisions } = await import("../testing/stand-in-lists");
+    fakeGroq({ read: { points: [aiPoint("no stock", { statement: "not stock photos", decisionId: "page-count", optionId: findDecisions(["page-count"])[0].options[0].id })] } });
+    expect((await readReply("message", "reply", findDecisions(["page-count"])))[0].decisionId).toBe("page-count");
   });
 });
 
