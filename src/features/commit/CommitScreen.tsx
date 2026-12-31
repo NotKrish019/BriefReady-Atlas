@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { buzz } from "@/components/ui/haptics";
+import { Icon } from "@/components/ui/Icon";
 import art from "@/components/ui/illustrations/commit.webp";
 import { ScreenFrame } from "@/components/ui/ScreenFrame";
-import { alert, card } from "@/features/app-shell/styles";
 import type { CommitAnswer, Decision } from "@/shared/types";
-import { toAnswers, unfinished, type Picks } from "./answers";
+import { pickCommitDecisions, setAnswer } from "./commit-order";
+import { QuestionCard } from "./QuestionCard";
 
 export interface CommitScreenProps {
   decisions: Decision[];
@@ -14,116 +16,120 @@ export interface CommitScreenProps {
   onDone: (answers: CommitAnswer[]) => void;
 }
 
-const choice =
-  "flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-current/40 px-3 py-2 has-checked:border-2 has-checked:border-current has-checked:font-semibold";
+/** Moves the keyboard and screen reader to the new question. */
+function focusOn(element: HTMLElement | null) {
+  element?.focus();
+}
 
-function Frame({ children }: { children: ReactNode }) {
+export function CommitScreen({ decisions, onDone }: CommitScreenProps) {
+  const [answers, setAnswers] = useState<CommitAnswer[]>([]);
+  const [index, setIndex] = useState(0);
+  /** False until the first move, so opening the screen does not steal focus. */
+  const [moved, setMoved] = useState(false);
+
+  const asked = pickCommitDecisions(decisions);
+  const decision = asked.at(index);
+  const headingRef = moved ? focusOn : undefined;
+
+  function goTo(next: number) {
+    setIndex(next);
+    setMoved(true);
+  }
+
+  function save(answer: CommitAnswer | null) {
+    if (!decision) return;
+    buzz(answer ? "success" : "tap");
+    setAnswers(setAnswer(answers, decision.id, answer));
+    goTo(index + 1);
+  }
+
   return (
     <ScreenFrame
       step="Commit"
       title="Make your guess first"
-      intro="Answer before you see the review. You can skip any of it."
+      intro="Answer from memory, before you see the review."
       illustration={art}
-      icon="lock"
+      icon="question"
+      action={
+        decision ? (
+          <Button variant="secondary" className="w-full" onClick={() => onDone([])}>
+            Skip this step
+          </Button>
+        ) : (
+          <Button className="w-full" onClick={() => onDone(answers)}>
+            Show me the review
+          </Button>
+        )
+      }
     >
-      <div className="mx-auto max-w-2xl">{children}</div>
-    </ScreenFrame>
-  );
-}
+      <div className="mx-auto max-w-xl @4xl:max-w-2xl">
+        {asked.length > 0 && (
+        <ol aria-label="Questions" className="mb-6 flex justify-center gap-2">
+          {asked.map(({ id }, position) => {
+            const answered = answers.some((answer) => answer.decisionId === id);
+            return (
+              <li
+                key={id}
+                aria-current={position === index ? "step" : undefined}
+                className={`h-4 rounded-full border-[2.5px] border-foreground transition-all duration-500 ease-spring ${
+                  position === index ? "w-10 bg-pink" : `w-4 ${answered ? "bg-sky" : "bg-surface"}`
+                }`}
+              >
+                <span className="sr-only">
+                  Question {position + 1}
+                  {answered && ", answered"}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        )}
 
-export function CommitScreen({ decisions, onDone }: CommitScreenProps) {
-  const [picks, setPicks] = useState<Picks>({});
-  const [warned, setWarned] = useState(false);
-  const missing = unfinished(picks);
+        {decision ? (
+          <QuestionCard
+            key={decision.id}
+            decision={decision}
+            position={`Question ${index + 1} of ${asked.length}`}
+            saved={answers.find((answer) => answer.decisionId === decision.id)}
+            headingRef={headingRef}
+            onSave={save}
+          />
+        ) : (
+          <div className="animate-bubble rounded-card border-[2.5px] border-foreground bg-surface p-6 text-center shadow-pop">
+            <span className="mx-auto mb-3 grid size-14 animate-stamp place-items-center rounded-full border-[2.5px] border-foreground bg-sky [animation-delay:250ms]">
+              <Icon name="check" className="size-7" />
+            </span>
+            <h3 ref={headingRef} tabIndex={-1} className="text-2xl font-extrabold tracking-tight outline-none">
+              {asked.length === 0
+                ? "Nothing to guess"
+                : answers.length === 0
+                  ? "Nothing answered"
+                  : `${answers.length} of ${asked.length} answered`}
+            </h3>
+            <p className="mt-1.5">
+              {asked.length === 0
+                ? "There is nothing to answer for this message."
+                : answers.length === 0
+                  ? "That is fine. Your review still works."
+                  : "Now see what your client actually said."}
+            </p>
+          </div>
+        )}
 
-  if (decisions.length === 0) {
-    return (
-      <Frame>
-        <section className={card}>
-          <p>There is nothing to answer for this message.</p>
-          <Button onClick={() => onDone([])}>Show the review</Button>
-        </section>
-      </Frame>
-    );
-  }
-
-  const skip = (id: string) => {
-    // The button is about to disappear, so keep the keyboard on this question.
-    document.querySelector<HTMLInputElement>(`input[name="option-${id}"]`)?.focus();
-    setPicks(({ [id]: _removed, ...rest }) => rest);
-  };
-
-  return (
-    <Frame>
-    <form
-      className="flex flex-col gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (missing.length > 0) setWarned(true);
-        else onDone(toAnswers(picks));
-      }}
-    >
-      <p>
-        Before you see the review: what do you think the answers are? This stays in your browser and never
-        goes into the brief. Leave any question blank to skip it.
-      </p>
-      {decisions.map((decision) => {
-        const pick = picks[decision.id];
-        return (
-          <fieldset key={decision.id} className={card}>
-            <legend className="px-1 font-semibold">{decision.commitQuestion}</legend>
-            <div className="flex flex-wrap gap-2">
-              {decision.options.map((option) => (
-                <label key={option.id} className={choice}>
-                  <input
-                    type="radio"
-                    name={`option-${decision.id}`}
-                    checked={pick?.optionId === option.id}
-                    onChange={() =>
-                      setPicks((now) => ({ ...now, [decision.id]: { ...now[decision.id], optionId: option.id } }))
-                    }
-                  />
-                  {option.label}
-                </label>
-              ))}
-            </div>
-            {pick && (
-              <div role="group" aria-label={`How sure are you: ${decision.commitQuestion}`} className="flex flex-wrap items-center gap-2">
-                <span className="text-sm">How sure?</span>
-                {(["sure", "guessing"] as const).map((certainty) => (
-                  <label key={certainty} className={choice}>
-                    <input
-                      type="radio"
-                      name={`certainty-${decision.id}`}
-                      checked={pick.certainty === certainty}
-                      onChange={() =>
-                        setPicks((now) => ({ ...now, [decision.id]: { ...now[decision.id], certainty } }))
-                      }
-                    />
-                    {certainty === "sure" ? "Sure" : "Guessing"}
-                  </label>
-                ))}
-                <Button variant="secondary" onClick={() => skip(decision.id)}>
-                  Skip this one
-                </Button>
-              </div>
-            )}
-          </fieldset>
-        );
-      })}
-      {warned && missing.length > 0 && (
-        <p role="alert" className={alert}>
-          Choose Sure or Guessing for:{" "}
-          {decisions.filter((d) => missing.includes(d.id)).map((d) => d.commitQuestion).join(" ")}
+        {index > 0 && (
+          <button
+            type="button"
+            onClick={() => goTo(index - 1)}
+            className="mx-auto mt-5 block min-h-11 cursor-pointer px-4 font-bold underline decoration-2 underline-offset-4"
+          >
+            Back to question {index}
+          </button>
+        )}
+        <p className="mt-5 flex items-center justify-center gap-2 text-[0.9375rem] text-muted">
+          <Icon name="lock" className="size-4.5" />
+          Your answers stay in this browser.
         </p>
-      )}
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit">Show the review</Button>
-        <Button variant="secondary" onClick={() => onDone([])}>
-          Skip this step
-        </Button>
       </div>
-    </form>
-    </Frame>
+    </ScreenFrame>
   );
 }
