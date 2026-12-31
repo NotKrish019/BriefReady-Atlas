@@ -1,26 +1,348 @@
 @import "tailwindcss";
 
+/*
+ * The shared look. Use these names (bg-surface, text-muted, border-line) in
+ * screens instead of raw colours. The design is light only.
+ *
+ * Text on sky or pink is always dark: white is too hard to read there.
+ *
+ * Three voices must never look alike:
+ *   client  the client's exact words: serif type (font-client), bg-highlight
+ *   edit    text the freelancer changed: text-edit on bg-edit-soft
+ *   open    not answered yet: text-muted with a dashed border
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --sky: #3ec5fe;
+  --background: #eaf8ff;
+  --surface: #ffffff;
+  --foreground: #0d1420;
+  --foreground-soft: #2a3548;
+  --muted: #4d5b66;
+  --line: #dde4e8;
+  --control: #6b7882;
+  --pink: #fd6093;
+  --pink-soft: #ffe0ea;
+  --danger: #a3201d;
+
+  --confirmed: #0f5c3a;
+  --confirmed-soft: #dcf1e4;
+  --unclear: #7a4300;
+  --unclear-soft: #ffe9bf;
+  --missing: #8a1c4a;
+  --missing-soft: #fbe3ec;
+
+  /* Strong versions for large areas. Text on them is always dark. */
+  --confirmed-bold: #7fe3ab;
+  --unclear-bold: #ffb94f;
+  --missing-bold: #ff9dbd;
+
+  --highlight: #ffe14d;
+  --edit: #1d3fb8;
+  --edit-soft: #e4eaff;
 }
 
 @theme inline {
+  --color-sky: var(--sky);
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-foreground-soft: var(--foreground-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-pink: var(--pink);
+  --color-pink-soft: var(--pink-soft);
+  --color-danger: var(--danger);
+  --color-confirmed: var(--confirmed);
+  --color-confirmed-soft: var(--confirmed-soft);
+  --color-unclear: var(--unclear);
+  --color-unclear-soft: var(--unclear-soft);
+  --color-missing: var(--missing);
+  --color-missing-soft: var(--missing-soft);
+  --color-confirmed-bold: var(--confirmed-bold);
+  --color-unclear-bold: var(--unclear-bold);
+  --color-missing-bold: var(--missing-bold);
+  --color-highlight: var(--highlight);
+  --color-edit: var(--edit);
+  --color-edit-soft: var(--edit-soft);
+
+  --font-sans: var(--font-geist-sans), sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  /* Fonts already on the device, so nothing extra is downloaded. */
+  --font-client: Charter, "Iowan Old Style", "Palatino Linotype", Cambria, Georgia, serif;
+
+  --radius-control: 1.125rem;
+  --radius-card: 1.375rem;
+
+  /* The hard cartoon shadow that matches the illustrations. */
+  --shadow-pop: 0 5px 0 var(--foreground);
+
+  --ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --ease-soft: cubic-bezier(0.22, 1.12, 0.36, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Items set --i to play one by one (see Reveal.tsx, and order() in motion.ts).
+   "inline" matters: without it --i would be read from :root and every delay would be equal. */
+@theme inline {
+  --animate-rise: rise 0.7s var(--ease-soft) both;
+  --animate-pop: pop 0.75s var(--ease-spring) both;
+  --animate-stamp: stamp 0.6s var(--ease-spring) both;
+  --animate-float: float 4.5s ease-in-out 1s infinite alternate;
+  --animate-drift: drift 14s ease-in-out infinite alternate;
+  --animate-bubble: bubble 0.7s var(--ease-spring) calc(var(--i, 0) * 95ms + 80ms) both;
+  --animate-deal: deal 0.65s var(--ease-soft) calc(var(--i, 0) * 95ms + 60ms) both;
+  --animate-sweep: sweep 0.6s ease-out calc(var(--i, 0) * 140ms + 700ms) both;
+  --animate-spot: sweep 0.6s ease-out calc(var(--i, 0) * 140ms + 700ms) both, spot 0.6s ease-out;
+  --animate-draw: draw 0.4s ease-out both;
+  --animate-shake: shake 0.35s;
+  --animate-word: word 0.6s var(--ease-spring) calc(var(--i, 0) * 80ms + 280ms) both;
+  --animate-drop: drop 0.65s var(--ease-spring) calc(var(--i, 0) * 95ms + 260ms) both;
+  --animate-tick: drop 0.45s var(--ease-spring) both;
+  --animate-wiggle: wiggle 0.7s ease-in-out 0.9s 2;
+  --animate-nudge: nudge 1.6s ease-in-out infinite;
+  --animate-stripes: stripes 1.1s linear infinite;
+  --animate-twinkle: twinkle 2.8s ease-in-out calc(var(--i, 0) * 700ms + 600ms) infinite both;
+  --animate-reading: reading 2.4s ease-in-out calc(var(--i, 0) * 0.28s) infinite;
+  --animate-scan: scan 2.4s ease-in-out infinite alternate;
+  --animate-answer: bubble 0.6s var(--ease-spring) calc(var(--i, 0) * 95ms + 650ms) both;
+  --animate-burst: burst 1.2s cubic-bezier(0.15, 0.7, 0.4, 1) both;
+  --animate-flip: flip 4s ease-in-out infinite;
+  --animate-blink: blink 4.6s ease-in-out 1.6s infinite both;
+  --animate-brow: brow 5.2s ease-in-out 2.4s infinite;
+  --animate-glint: glint 6.4s ease-in-out 3s infinite;
+  --animate-bob: bob 2.2s ease-in-out 0.7s infinite alternate;
+  --animate-skim: skim 2.4s ease-in-out infinite;
+  --animate-fly: fly 1.25s cubic-bezier(0.45, 0.05, 0.6, 1) both;
+
+  @keyframes rise {
+    from { transform: translateY(30rem); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(2.5rem) rotate(-5deg) scale(0.6); }
+  }
+  @keyframes stamp {
+    from { opacity: 0; transform: rotate(-18deg) scale(0.3); }
+  }
+  @keyframes float {
+    to { transform: translateY(-9px) rotate(1.4deg); }
+  }
+  @keyframes drift {
+    to { transform: translateX(2.125rem); }
+  }
+  @keyframes bubble {
+    from { opacity: 0; transform: translateY(2rem) scale(0.7) rotate(-3deg); }
+  }
+  @keyframes word {
+    from { opacity: 0; transform: translateY(1.1em) rotate(9deg) scale(0.7); }
+  }
+  @keyframes drop {
+    from { opacity: 0; transform: translateY(-1.1em) scale(1.5); }
+  }
+  @keyframes wiggle {
+    20% { transform: rotate(-9deg) scale(1.1); }
+    50% { transform: rotate(8deg) scale(1.1); }
+    80% { transform: rotate(-4deg); }
+  }
+  @keyframes nudge {
+    50% { transform: translateX(3px) scale(1.12); }
+  }
+  /* One stripe pair is 20px wide on the slant, so 28.28px along the bar. */
+  @keyframes stripes {
+    to { background-position-x: 28.28px; }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.2) rotate(-50deg); }
+    45%, 60% { opacity: 1; transform: none; }
+  }
+  @keyframes burst {
+    0% { transform: scale(0); }
+    45% { opacity: 1; transform: translate(var(--x), var(--y)); }
+    100% { opacity: 0; transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 9rem)) rotate(var(--turn)); }
+  }
+  @keyframes reading {
+    0%, 15% { background-size: 0 86%; }
+    60%, 85% { background-size: 100% 86%; }
+    100% { background-size: 100% 86%; opacity: 0.35; }
+  }
+  @keyframes scan {
+    from { transform: translate(0, 0) rotate(-8deg); }
+    50% { transform: translate(9rem, 2.2rem) rotate(6deg); }
+    to { transform: translate(1rem, 5rem) rotate(-4deg); }
+  }
+  @keyframes shine {
+    0%, 72% { transform: translateX(-120%) skewX(-18deg); }
+    100% { transform: translateX(520%) skewX(-18deg); }
+  }
+  @keyframes sink {
+    to { transform: translateY(38%) scale(0.86); }
+  }
+  @keyframes deal {
+    from { opacity: 0; transform: translateY(5.5rem) rotate(calc(4deg - var(--i, 0) * 4deg)) scale(0.93); }
+  }
+  @keyframes sweep {
+    from { background-size: 0 86%; }
+  }
+  @keyframes spot {
+    from { background-size: 0 86%; }
+  }
+  @keyframes draw {
+    from { stroke-dashoffset: 24; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes shake {
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  @keyframes flip {
+    0%, 70% { transform: rotate(0); }
+    90%, 100% { transform: rotate(180deg); }
+  }
+  @keyframes blink {
+    0%, 93%, 100% { transform: translateY(-420px); }
+    96%, 97% { transform: none; }
+  }
+  @keyframes brow {
+    0%, 78%, 100% { transform: none; }
+    83%, 87% { transform: translateY(-34px); }
+    85% { transform: translateY(-12px); }
+    93% { transform: translateY(-34px); }
+  }
+  @keyframes glint {
+    0%, 82% { transform: translateX(-420px); }
+    96%, 100% { transform: translateX(420px); }
+  }
+  @keyframes bob {
+    to { transform: translateY(-7%) rotate(-4deg); }
+  }
+  /* Three lines, left to right, in the units of the mascot drawing. */
+  @keyframes skim {
+    0%, 100% { transform: translate(-95px, 5px); }
+    28% { transform: translate(90px, 5px); }
+    36% { transform: translate(-85px, 45px); }
+    62% { transform: translate(80px, 45px); }
+    70% { transform: translate(-65px, 75px); }
+    94% { transform: translate(60px, 75px); }
+  }
+  @keyframes fly {
+    0% { opacity: 0; transform: translateY(1rem) rotate(10deg) scale(0.5); }
+    18% { opacity: 1; transform: translate(-1.5rem, -3rem) rotate(4deg); }
+    55% { opacity: 1; transform: translate(-3.5rem, -20rem) rotate(-14deg); }
+    100% { opacity: 0; transform: translate(20rem, -46rem) rotate(14deg) scale(1.15); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), sans-serif;
+    line-height: 1.5;
+  }
+
+  h1 {
+    font-size: 2.125rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  h2 {
+    font-size: 1.3125rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  /* 1rem text stops phones from zooming in when a field is focused. */
+  textarea,
+  input:not([type]),
+  input[type="text"] {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0.625rem 0.8125rem;
+    border: 1.5px solid var(--control);
+    border-radius: 0.875rem;
+    background: var(--surface);
+    font-size: 1rem;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--edit);
+    outline-offset: 2px;
+  }
+}
+
+/* The client's words under a highlighter. The colour is a background image so it can sweep in. */
+@utility marker {
+  background: linear-gradient(var(--highlight), var(--highlight)) no-repeat 0 55% / 100% 86%;
+  color: inherit;
+}
+
+/* A glint that crosses the main button every few seconds. */
+@utility shine {
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 22%;
+    background: linear-gradient(90deg, transparent, #ffffff4d, transparent);
+    animation: shine 5s ease-in-out 1.5s infinite both;
+  }
+}
+
+/* The picture sinks behind the white sheet as the page scrolls. Older browsers just scroll it. */
+@utility sink {
+  @supports (animation-timeline: scroll()) {
+    animation: sink linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 20rem;
+  }
+}
+
+/* A hidden copy of the text sets the height, so the box always fits what is typed. */
+@utility grow-with-text {
+  display: grid;
+
+  &::after {
+    content: attr(data-text) " ";
+    visibility: hidden;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 0.625rem 0.8125rem;
+    border: 1.5px solid;
+    font-size: 1rem;
+  }
+
+  & > textarea,
+  &::after {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+}
+
+/* Not in a layer, so it wins over every animate-* class. */
+[data-reveal]:not([data-shown]),
+[data-reveal]:not([data-shown]) * {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
