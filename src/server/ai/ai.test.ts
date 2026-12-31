@@ -45,6 +45,53 @@ describe("askGroq", () => {
     expect(new Set(models).size).toBe(2);
   });
 
+  it("uses the second key for the check, or the main key if there is no second one", async () => {
+    const fetchSpy = stubReply({ choices: [{ message: { content: "{}" } }] });
+    const keyOf = (index: number) => new Headers(fetchSpy.mock.calls[index][1].headers).get("Authorization");
+    vi.stubEnv("GROQ_CHECK_API_KEY", "second-key");
+    await askGroq({ ...call, step: "read" });
+    await askGroq({ ...call, step: "check" });
+    vi.stubEnv("GROQ_CHECK_API_KEY", "");
+    await askGroq({ ...call, step: "check" });
+    expect([0, 1, 2].map(keyOf)).toEqual(["Bearer test-key", "Bearer second-key", "Bearer test-key"]);
+  });
+
+  it("tries once more, with less thinking, when Groq got no valid JSON from the model", async () => {
+    const fetchSpy = stubReply({ error: { code: "json_validate_failed" } }, 400);
+    await expect(askGroq(call)).rejects.toThrow("status 400");
+    const efforts = fetchSpy.mock.calls.map(([, init]) => JSON.parse(init.body as string).reasoning_effort);
+    expect(efforts).toEqual(["medium", "low"]);
+    fetchSpy.mockResolvedValueOnce(Response.json({}, { status: 400 }));
+    fetchSpy.mockResolvedValueOnce(Response.json({ choices: [{ message: { content: '{"ok":true}' } }] }));
+    await expect(askGroq(call)).resolves.toEqual({ ok: true });
+  });
+
+  it("starts with less thinking on a long text, which would otherwise use up the minute's allowance", async () => {
+    const fetchSpy = stubReply({ choices: [{ message: { content: "{}" } }] });
+    await askGroq({ ...call, input: "a".repeat(2501) });
+    expect(JSON.parse(fetchSpy.mock.calls[0][1].body as string).reasoning_effort).toBe("low");
+  });
+
+  it("waits and tries again when Groq says the wait is only seconds", async () => {
+    const fetchSpy = stubReply({ choices: [{ message: { content: '{"ok":true}' } }] });
+    fetchSpy.mockResolvedValueOnce(Response.json({}, { status: 429, headers: { "retry-after": "0.01" } }));
+    await expect(askGroq(call)).resolves.toEqual({ ok: true });
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not wait when the day's allowance is used up", async () => {
+    const fetchSpy = stubReply({});
+    fetchSpy.mockResolvedValue(Response.json({}, { status: 429, headers: { "retry-after": "840" } }));
+    await expect(askGroq(call)).rejects.toThrow("status 429");
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not repeat a request after a rate limit with no waiting time", async () => {
+    const fetchSpy = stubReply({}, 429);
+    await expect(askGroq(call)).rejects.toThrow("status 429");
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
   it("treats a rate limit and broken JSON as unavailable", async () => {
     stubReply({}, 429);
     await expect(askGroq(call)).rejects.toThrow("status 429");
