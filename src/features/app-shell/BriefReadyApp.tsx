@@ -68,6 +68,8 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   // Bumped by each new request and by delete, so a late answer is ignored.
   const request = useRef(0);
+  // Set at once, unlike busy, so a second submit cannot spend another AI call.
+  const inFlight = useRef(false);
   const screen = useRef<HTMLDivElement>(null);
   const deleteButton = useRef<HTMLButtonElement>(null);
   const cancelled = useRef(false);
@@ -127,6 +129,8 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
   }
 
   async function run(work: (stale: () => boolean) => Promise<void>) {
+    if (inFlight.current) return;
+    inFlight.current = true;
     const mine = ++request.current;
     const stale = () => mine !== request.current;
     setBusy(true);
@@ -136,7 +140,10 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
     } catch (problem) {
       if (!stale()) setError(problem instanceof Error ? problem.message : "Something went wrong.");
     } finally {
-      if (!stale()) setBusy(false);
+      if (!stale()) {
+        inFlight.current = false;
+        setBusy(false);
+      }
     }
   }
 
@@ -162,6 +169,7 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
 
   function deleteEverything() {
     request.current++;
+    inFlight.current = false;
     liveStore.deleteEverything();
     sampleStore.deleteEverything();
     setBusy(false);
