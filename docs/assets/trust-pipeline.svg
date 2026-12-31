@@ -88,6 +88,6 @@
 
   <!-- Bottom note pill -->
   <text x="600" y="293" text-anchor="middle" class="t" font-size="13.5" font-weight="700" fill="#4d5b66">
-    If either AI call fails or hits rate limits, BriefReady rotates keys round-robin — or falls back to rules-only with zero Confirmed points.
+    If either AI call is unavailable, BriefReady falls back cleanly to rules-only checks with zero Confirmed points.
   </text>
 </svg>

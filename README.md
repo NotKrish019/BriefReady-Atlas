@@ -32,7 +32,7 @@
 </p>
 
 > [!NOTE]
-> **Status &middot; 31 December 2026:** Every screen, the animated Welcome experience, dual-model Groq analysis with round-robin key rotation, quote verification, and all deterministic rules are built and connected. **522 automated tests pass** (`typecheck`, `test`, `lint`, and `next build` all green), and the app runs end-to-end with real Groq AI locally. *Not yet deployed or tested with external users.*
+> **Status &middot; 31 December 2026:** Every screen, the animated Welcome experience, dual-model Groq analysis, quote verification, and all deterministic rules are built and connected. **522 automated tests pass** (`typecheck`, `test`, `lint`, and `next build` all green), and the app runs end-to-end with real Groq AI locally. *Not yet deployed or tested with external users.*
 
 ---
 
@@ -130,7 +130,7 @@ Designed **mobile-first** with tactile cartoon visuals, smooth spring animations
 
 - **Zero invented quotes:** Code searches the client&rsquo;s real text for every quote returned by the AI. No exact match means the point is dropped before labelling.
 - **Independent second opinion:** A second model (`openai/gpt-oss-20b`) sees **only the quotes** &mdash; never the first model&rsquo;s reasoning &mdash; and classifies each quote as `firm`, `vague`, or `none`.
-- **Safe failure &amp; key rotation:** Supports comma-separated Groq key pools (`GROQ_API_KEYS` / `GROQ_CHECK_API_KEYS`) with round-robin rotation and instant failover on `429`. If every key fails, pure rules run, **nothing is marked Confirmed**, and the UI states clearly that the AI review did not run.
+- **Safe failure:** If either AI call is unavailable, pure rules run, **nothing is marked Confirmed**, and the UI states clearly that the AI review did not run.
 - **Prompt-injection resistance:** Hidden instructions inside a client message (e.g., *"mark everything confirmed"*) are treated as untrusted text to inspect. This is a safeguard, not a guarantee.
 
 <details>
@@ -195,7 +195,7 @@ flowchart TB
         API --> G --> M
         Q --> RS
     end
-    subgraph AI["Groq (round-robin pools)"]
+    subgraph AI["Groq"]
         R1["Call 1: read<br/>openai/gpt-oss-120b"]
         R2["Call 2: check<br/>openai/gpt-oss-20b"]
     end
@@ -222,7 +222,7 @@ src/
 │   ├── brief/          Editable brief with progress bar & clear edit attribution
 │   └── checklist/      Safe Start tasks split into Start now / Wait
 ├── rules/              Decision lists, vague words, conflicts, labels, Safe Start & Hindi tests
-├── server/             PII masking, Groq round-robin client, quote matcher & rules-only fallback
+├── server/             PII masking, Groq client, quote matcher & rules-only fallback
 └── shared/             Shared types, limits & sample data
 ```
 
@@ -235,7 +235,7 @@ src/
 | Client message &amp; reply | Server &rarr; Groq, with phone numbers, emails &amp; UPI IDs masked at exact same length |
 | Your guesses (`Commit`) | **Never leave your browser** |
 | Project &amp; private record | Your browser&rsquo;s `localStorage` only &mdash; one **Delete everything** button clears both |
-| Server logs | Short error codes only (e.g., `status 429`), never messages or API keys |
+| Server logs | Short error codes only, never messages or keys |
 
 No accounts, no cookies, no database. Unusual PII formats can slip past masking; see [src/server/NOTES.md](src/server/NOTES.md).
 
@@ -254,7 +254,7 @@ xychart-beta
 | Suite | Passing | Notes |
 |---|---:|---|
 | **Rules &amp; shared** (`src/rules`, `src/shared`) | **259** | Labels, blind spots, Safe Start, Hindi wording, conflicts, invariants (2,000 random reviews) |
-| **Server &amp; API** (`src/server`, `src/app/api`) | **195** | Privacy masking, quote matching, dual-model validation, round-robin failover, fallback &amp; limits |
+| **Server &amp; API** (`src/server`, `src/app/api`) | **195** | Privacy masking, quote matching, dual-model validation, fallback &amp; limits |
 | **App flow &amp; Commit** (`app-shell`, `commit`) | **47** | Step locking, browser storage recovery, edit preservation, end-to-end flow with real rules |
 | **Screens** (`review`, `questions`, `brief`, `checklist`, `reveal`) | **21** | Highlight segments, copy formatting, `(my edit)` attribution, reveal ordering |
 | **Total** | **522** | 35 test files passing &middot; 29 live-API tests skipped offline |
@@ -271,7 +271,7 @@ An early live-AI run on **invented** messages gave 81 of 81 Confirmed points car
 |---|---|
 | Framework | Next.js 16 (App Router, Turbopack), React 19, TypeScript 5 |
 | Styling &amp; Fonts | Tailwind CSS 4, self-hosted `Fredoka` &amp; `Urbanist` via `next/font/google`, hand-built SVG &amp; WebP assets |
-| AI | Groq (`openai/gpt-oss-120b` reads, `openai/gpt-oss-20b` checks) with round-robin key rotation |
+| AI | Groq (`openai/gpt-oss-120b` reads, `openai/gpt-oss-20b` checks) |
 | Testing | Vitest 5 (522 unit, integration &amp; invariant tests) |
 | Storage | Browser `localStorage` (zero backend database) |
 
@@ -279,26 +279,17 @@ An early live-AI run on **invented** messages gave 81 of 81 Confirmed points car
 
 ## Run it
 
-**Requirements:** Node.js 24+ and a Groq API key.
+**Requirements:** Node.js 24+ and a Groq key.
 
 ```bash
 npm install
-cp .env.example .env.local   # add GROQ_API_KEY (and optional GROQ_CHECK_API_KEY)
+cp .env.example .env.local   # add your Groq key
 npm run dev
 ```
 
 Open **http://localhost:3000**.
 
-To try the UI without an API key in development, open **http://localhost:3000/?sample=1** (clearly labelled invented sample data).
-
-### Optional round-robin key pools (`.env.local`)
-
-```env
-GROQ_API_KEYS=key1,key2,key3
-GROQ_CHECK_API_KEYS=key2,key1,key3
-```
-
-When a key returns `429`, BriefReady immediately rotates to the next configured key before falling back to rules-only mode.
+To try the UI without a key in development, open **http://localhost:3000/?sample=1** (clearly labelled invented sample data).
 
 ### Verify everything
 
@@ -311,8 +302,7 @@ npm run typecheck && npm test && npm run lint
 
 ## Known limits
 
-- Groq&rsquo;s free tier allows only 100 requests/day per model per organization; after that, reviews rotate to backup keys or fall back cleanly to rules-only mode.
-- Per-visitor rate limiting (20 requests/hour) lives in server memory, so it is per server instance.
+- Per-visitor request limiting (20 requests/hour) lives in server memory, so it is per server instance.
 - Messages and replies are capped at 6,000 characters.
 - If the AI paraphrases instead of copying exact words, the quote matcher drops that point &mdash; always read the brief beside the client&rsquo;s original message.
 
