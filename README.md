@@ -16,9 +16,9 @@
   <a href="#run-it">Run it</a>
 </p>
 
-> [!IMPORTANT]
-> **Status, 31 December 2026:** the screens, the app flow and the AI server are built. The labelling rules in
-> `src/rules` are still being added, so real messages are not reviewed yet. The site is not deployed.
+> [!NOTE]
+> **Status, 31 December 2026:** all parts are built and connected, and the automated tests pass. The finished app
+> has not yet been run with the real AI from start to end, and it is not deployed.
 
 ## The problem
 
@@ -178,16 +178,16 @@ src/shared      types and sample data
 ```mermaid
 xychart-beta
     title "Passing automated tests by area (31 December)"
-    x-axis ["Server and API", "Flow and Commit", "Screens", "Shared and rules"]
-    y-axis "Tests" 0 --> 200
-    bar [177, 41, 18, 4]
+    x-axis ["Server and API", "Flow and Commit", "Screens", "Rules and shared"]
+    y-axis "Tests" 0 --> 350
+    bar [177, 43, 18, 259]
 ```
 
 An early run of the AI server on **invented** messages: 81 of 81 Confirmed points carried an exact quote, and 26 of
 29 cases passed. In 5 of 28 messages a question was wrongly treated as answered. Fixes followed but the full set has
 not been rerun. Details are in [the server notes](src/server/NOTES.md).
 
-**Not tested yet:** real client messages, the finished rules with the whole app, and users.
+**Not tested yet:** the finished app with the real AI, the deployed site, and users.
 
 ## Run it
 
