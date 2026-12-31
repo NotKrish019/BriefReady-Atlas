@@ -280,6 +280,13 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
 
       <footer className="mt-auto w-full border-t-2 border-line bg-surface px-5 py-6 lg:px-10">
         <div className="mx-auto flex max-w-6xl flex-col gap-5">
+          {/* The plan keeps the client's words at hand. Commit is left out: it is answered from memory. */}
+          {analysis && !["paste", "commit", "review"].includes(step) && (
+            <details className="rounded-card border-[2px] border-line bg-surface px-4 py-2">
+              <summary className="min-h-11 cursor-pointer content-center font-bold">Client&apos;s message</summary>
+              <p className="pt-1 pb-2 break-words whitespace-pre-wrap">{project.message}</p>
+            </details>
+          )}
           {(previous || (next && step !== "commit")) && (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>

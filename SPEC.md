@@ -53,6 +53,7 @@ Judges compare the build with the plan, so explain these in the Round 2 write-up
 | Freelancer answers stay in the browser, not on our server | Stronger privacy, and simpler |
 | Reveal makes its own AI calls to read the reply | The plan did not list them |
 | Claude also helps write code | The Round 1 disclosure covered only analysis and the form |
+| Brief and checklist are two separate steps | Easier to read on a phone |
 
 ## Build order
 Core, Blind Spot Check, Mismatch Reveal, Safe Start, then test and polish. Get a simple version of all
