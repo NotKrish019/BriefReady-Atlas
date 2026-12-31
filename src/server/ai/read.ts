@@ -5,7 +5,7 @@ import { AiUnavailableError } from "./errors";
 import { askGroq } from "./groq";
 import { type Fields, isFields, isOneOf, isText, listFrom, objectSchema } from "./validate";
 
-export const MAX_POINTS = 20;
+export const MAX_POINTS = 40;
 export const MAX_GENERAL_DECISIONS = 8;
 
 const PROJECT_TYPES: ProjectType[] = ["website", "mobile-app", "logo", "other"];
@@ -29,7 +29,8 @@ greetings, contact details and questions about the freelancer's price.
   client says the work is needed by then.
 - settled: true when the client has clearly said it and a builder could act on it. Asking the freelancer to do something
   is settled, even as a question ("Could you handle the hosting?"). Settled is false when it is unsure, conditional, or
-  could mean two different things. It is also false when the client says something is decided, agreed or confirmed but
+  could mean two different things. A deadline tied to a private event with no date given ("before we move house") is not
+  settled, because the freelancer cannot know when that is. It is also false when the client says something is decided, agreed or confirmed but
   not what the answer is ("the colours are finalised").
 
 Words of taste, such as "elegant", "cool", "clean" or "fast", have no fixed meaning. Give each its own point that quotes
@@ -76,7 +77,7 @@ export async function readMessage(maskedMessage: string): Promise<MessageReading
 projectType: what the client wants made. Use "other" unless it is clearly a website, a mobile app or a logo.
 decisionId must come from the list for that project type.
 generalDecisionIds: only when projectType is "other", pick up to ${MAX_GENERAL_DECISIONS} ids from the "other" list that
-matter most for this project. Otherwise return an empty list.
+matter most for this project, especially ones the message leaves open. Otherwise return an empty list.
 
 Decisions by project type:\n${lists.join("\n")}`,
     input: `${mark("message", maskedMessage)}\n\n${REMINDER}`,
@@ -129,11 +130,15 @@ function toPoint({ id, quoteText, statement, kind, settled, decisionId }: Extrac
   return { id, quoteText, statement, kind, settled, decisionId };
 }
 
-/** For unusual projects. The AI only picks ids, and our own list supplies every word. */
+/**
+ * For unusual projects. The AI only picks ids, and our own list supplies every word. It tends to pick
+ * what the client already mentioned, so we fill up to eight, or nothing would be left to ask.
+ */
 export function pickGeneralDecisions(ids: unknown = []): Decision[] {
-  const picked = DECISION_LISTS.other.filter((decision) => Array.isArray(ids) && ids.includes(decision.id));
-  const byImpact = DECISION_LISTS.other.toSorted((a, b) => b.impact - a.impact);
-  return (picked.length > 0 ? picked : byImpact).slice(0, MAX_GENERAL_DECISIONS);
+  const isPicked = (decision: Decision) => Array.isArray(ids) && ids.includes(decision.id);
+  return DECISION_LISTS.other
+    .toSorted((a, b) => Number(isPicked(b)) - Number(isPicked(a)) || b.impact - a.impact)
+    .slice(0, MAX_GENERAL_DECISIONS);
 }
 
 /** Drops any point cut from a sentence that gives orders to the AI, so a fake order cannot become a client's answer. */
@@ -147,10 +152,13 @@ function pointsOutsideOrders(answer: unknown): Fields[] {
 
 /** Drops broken points, and gives the rest our own ids. "p" and "r" keep the message and the reply apart. */
 function keepValidPoints(rawPoints: Fields[], prefix: "p" | "r", decisions: Decision[]) {
-  return rawPoints.flatMap((raw) => {
+  const valid = rawPoints.flatMap((raw) => {
     const { quoteText, statement, kind, settled, decisionId } = raw;
     if (!isText(quoteText) || !isText(statement) || !isOneOf(KINDS, kind) || typeof settled !== "boolean") return [];
     const known = decisions.find((decision) => decision.id === decisionId)?.id ?? null;
     return [{ raw, quoteText, statement, kind, settled, decisionId: known }];
-  }).slice(0, MAX_POINTS).map((point, index) => ({ ...point, id: `${prefix}${index + 1}` }));
+  });
+  // If a very long message has too many points, the ones that answer a decision are kept first.
+  const kept = new Set(valid.toSorted((a, b) => Number(b.decisionId !== null) - Number(a.decisionId !== null)).slice(0, MAX_POINTS));
+  return valid.filter((point) => kept.has(point)).map((point, index) => ({ ...point, id: `${prefix}${index + 1}` }));
 }

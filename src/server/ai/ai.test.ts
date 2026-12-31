@@ -66,6 +66,12 @@ describe("askGroq", () => {
     await expect(askGroq(call)).resolves.toEqual({ ok: true });
   });
 
+  it("starts with less thinking on a long text, which would otherwise use up the minute's allowance", async () => {
+    const fetchSpy = stubReply({ choices: [{ message: { content: "{}" } }] });
+    await askGroq({ ...call, input: "a".repeat(2501) });
+    expect(JSON.parse(fetchSpy.mock.calls[0][1].body as string).reasoning_effort).toBe("low");
+  });
+
   it("does not repeat a request after a rate limit", async () => {
     const fetchSpy = stubReply({}, 429);
     await expect(askGroq(call)).rejects.toThrow("status 429");

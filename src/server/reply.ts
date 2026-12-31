@@ -33,10 +33,12 @@ function collectAnswers(points: ReviewPoint[], optionFor: (point: ReviewPoint) =
   return [...answers.values()];
 }
 
-/** The option call 1 chose for this same quote. */
+/** The option call 1 chose for this same quote, or null if it chose two different ones. */
 function findOption(point: ReviewPoint, read: ReplyPoint[], maskedReply: string, reply: string): string | null {
   if (point.status === "missing") return null;
-  return read.find(({ decisionId, quoteText }) =>
-    decisionId === point.decisionId
-    && matchQuote(quoteText, maskedReply, reply, "reply")?.start === point.quote.start)?.optionId ?? null;
+  const options = read
+    .filter(({ decisionId, quoteText }) => decisionId === point.decisionId
+      && matchQuote(quoteText, maskedReply, reply, "reply")?.start === point.quote.start)
+    .map(({ optionId }) => optionId);
+  return new Set(options).size === 1 ? options[0] : null;
 }

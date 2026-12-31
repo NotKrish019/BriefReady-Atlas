@@ -6,6 +6,9 @@ const ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 /** Stops one answer using up the 8,000 tokens a minute that each model allows. */
 const MAX_ANSWER_TOKENS = 4000;
 
+/** Above this length, a model that thinks for long runs out of room before it answers. */
+const LONG_INPUT = 2500;
+
 const MODELS = {
   read: () => process.env.GROQ_READ_MODEL || "openai/gpt-oss-120b",
   check: () => process.env.GROQ_CHECK_MODEL || "openai/gpt-oss-20b",
@@ -47,7 +50,7 @@ export async function askGroq({ step, instructions, input, schema }: JsonCall): 
       }),
       signal,
     });
-    let response = await send("medium");
+    let response = await send(input.length > LONG_INPUT ? "low" : "medium");
     // Groq answers 400 when the model writes no valid JSON, for example after thinking for too long.
     if (response.status === 400) response = await send("low");
     if (!response.ok) throw new AiUnavailableError(`status ${response.status}`);

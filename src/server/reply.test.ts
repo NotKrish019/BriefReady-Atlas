@@ -61,6 +61,12 @@ it("chooses no option when the client gives two different answers", async () => 
   expect((await run("Send an enquiry. Also pay online.")).answers).toMatchObject([{ decisionId: "ordering", optionId: null }]);
 });
 
+it("chooses no option when one sentence is read as two different answers", async () => {
+  const both = "Enquiry or pay online, both are fine";
+  fakeGroq({ read: { points: [answer(both, "ordering", "enquiry"), answer(both, "ordering", "pay-online")] }, check: firm("r1", "r2") });
+  expect((await run(both)).answers).toMatchObject([{ decisionId: "ordering", optionId: null }]);
+});
+
 it("hides private details in both texts", async () => {
   const sent = fakeGroq({ read: { points: [] } });
   await analyseReply("Mail a@b.com", "Call 98765 43210", decisions);

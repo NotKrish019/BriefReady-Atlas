@@ -56,9 +56,13 @@ describe("readMessage", () => {
     expect((await result).points.map((kept) => kept.quoteText)).toEqual(["good"]);
   });
 
-  it("keeps at most 20 points", async () => {
-    const { result } = read(website(...Array.from({ length: 50 }, () => aiPoint("a"))));
-    expect((await result).points).toHaveLength(20);
+  it("keeps at most 40 points, and never cuts one that answers a decision to make room", async () => {
+    const many = Array.from({ length: 50 }, (_, index) => aiPoint(`feature ${index}`));
+    const { result } = read(website(...many, aiPoint("by 15 March", { decisionId: "deadline" })));
+    const { points } = await result;
+    expect(points).toHaveLength(40);
+    expect(points.map((point) => point.quoteText)).toContain("by 15 March");
+    expect(points[0]).toMatchObject({ id: "p1", quoteText: "feature 0" });
   });
 
   it.each([null, [], {}, { projectType: "castle", points: [] }, { projectType: "website", points: "none" }])(
@@ -89,9 +93,12 @@ describe("text that gives orders to the AI", () => {
 describe("unusual projects", () => {
   const other = (generalDecisionIds: unknown) => read({ projectType: "other", generalDecisionIds, points: [] }).result;
 
-  it("uses the decisions the AI picked from our general list, dropping unknown ids and repeats", async () => {
-    const { decisions } = await other(["gen-format", "invented", "gen-format", "ordering", 7, "gen-payment"]);
-    expect(decisions.map((item) => item.id)).toEqual(["gen-format", "gen-payment"]);
+  it("puts the AI's picks first, dropping unknown ids and repeats, then fills up to eight with our most important ones", async () => {
+    const { decisions } = await other(["gen-extras", "invented", "gen-extras", "ordering", 7, "gen-style"]);
+    const ids = decisions.map((item) => item.id);
+    expect(ids.slice(0, 2).toSorted()).toEqual(["gen-extras", "gen-style"]);
+    expect(ids.slice(2, 6).toSorted()).toEqual(["gen-amount", "gen-deadline", "gen-materials", "gen-payment"]);
+    expect(new Set(ids).size).toBe(8);
   });
 
   it("never uses more than eight", async () => {

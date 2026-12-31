@@ -48,6 +48,7 @@ describe.skipIf(!process.env.LIVE_AI)("real AI", { timeout: 90_000 }, () => {
     const { mode, points } = await record(name, () => analyseMessage(text));
     expect(mode).toBe("ai");
     expectExactQuotes(points, text);
+    if (name === "long") expect(points.map((point) => (point.status === "missing" ? "" : point.quote.text)).join()).toContain("15 March 2027");
     for (const point of points) {
       if (point.status !== "confirmed" || !neverConfirm) continue;
       expect(point.statement).not.toMatch(neverConfirm);
