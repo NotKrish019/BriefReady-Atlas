@@ -59,6 +59,13 @@ describe("store", () => {
     expect(countRecord(store.get().record)).toEqual({ total: 3, byCategory: { content: 2, deadline: 1 } });
   });
 
+  it("replaces the earlier entry when a corrected reply is compared", () => {
+    const store = createStore("k", () => fakeStorage());
+    store.record(SAMPLE_MESSAGE, { "photo-supplier": "content" });
+    store.record(SAMPLE_MESSAGE, {});
+    expect(countRecord(store.get().record).total).toBe(0);
+  });
+
   it("records only Sure answers that turned out wrong", () => {
     expect(recordMismatches(SAMPLE_MISMATCHES, SAMPLE_ANALYSIS.decisions)).toEqual({ "photo-supplier": "content" });
   });

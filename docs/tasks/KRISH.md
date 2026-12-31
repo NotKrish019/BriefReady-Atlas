@@ -55,6 +55,8 @@ Why the freelancer's answers never leave the browser, and how the app moves from
 ## Status after the night of 30 December
 - Ticked tasks were tested with the invented sample and with faked server replies, not with the real rules or API.
 - **1.4, 2.3 and 2.5 are wired but not tested with the real parts.** Do this first after merging.
+- Also try these in the browser then, as they have not been run there: a second, different reply; retrying a
+  rules-only review; "Already settled in the first message"; and the rules-only label on Review after a reply.
 - 1.1 and 1.6: see [docs/krish/DEPLOY.md](../krish/DEPLOY.md). Nothing has been pushed.
 - 3.1: see [docs/krish/USER-TESTS.md](../krish/USER-TESTS.md). Messages for the team are in [docs/krish/MESSAGES.md](../krish/MESSAGES.md).
 - To see the whole flow before the merge: `npm run dev`, then open http://localhost:3000/?sample=1
