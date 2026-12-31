@@ -29,7 +29,7 @@ npm run dev
 Run `npm run build` once on a fresh copy. Until then `npm run typecheck` fails, because the pictures are not
 recognised.
 
-Open http://localhost:3000. You should see seven boxes, each naming its owner. That is correct for now.
+Open http://localhost:3000. You should see the Paste screen.
 
 ## 5. Connect to GitHub
 Wait until Krish has sent you the repo link and confirmed the first push. Use the link in place of `REPO-LINK`.

@@ -68,7 +68,7 @@ flowchart TD
 ## System architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph B["🖥️ Browser: your data stays here"]
         UI["Screens<br/>src/features"]
         ST[("localStorage<br/>project + private record")]
