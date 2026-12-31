@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://briefready-self-omega.vercel.app"><img src="docs/submission/media/btn-live.webp" alt="Try it live" height="58"></a>
   &nbsp;&nbsp;
-  <a href="docs/submission/media/briefready-launch.mp4"><img src="docs/submission/media/btn-film.webp" alt="Watch the film" height="58"></a>
+  <a href="https://cdn.jsdelivr.net/gh/NotKrish019/BriefReady-Atlas@22c8264/docs/submission/media/briefready-launch.mp4"><img src="docs/submission/media/btn-film.webp" alt="Watch the film" height="58"></a>
 </p>
 
 <p align="center">
@@ -40,11 +40,11 @@
 </p>
 
 <p align="center">
-  <a href="docs/submission/media/briefready-launch.mp4"><img src="docs/submission/media/film-preview.webp" alt="Short looping preview of the BriefReady film: a laptop opens, a message is typed, result cards lift off the screen, and seven phones show the seven steps" width="100%"></a>
+  <a href="https://cdn.jsdelivr.net/gh/NotKrish019/BriefReady-Atlas@22c8264/docs/submission/media/briefready-launch.mp4"><img src="docs/submission/media/film-preview.webp" alt="Short looping preview of the BriefReady film: a laptop opens, a message is typed, result cards lift off the screen, and seven phones show the seven steps" width="100%"></a>
 </p>
 
 <p align="center">
-  <sub><b><a href="docs/submission/media/briefready-launch.mp4">Watch the full film with sound</a></b> (46 seconds). The screens and results come from a real run of the app with live Groq AI,<br>on a bakery message we made up. The laptop and phones are 3D models.</sub>
+  <sub><b><a href="https://cdn.jsdelivr.net/gh/NotKrish019/BriefReady-Atlas@22c8264/docs/submission/media/briefready-launch.mp4">Watch the full film with sound</a></b> (46 seconds). The screens and results come from a real run of the app with live Groq AI,<br>on a bakery message we made up. The laptop and phones are 3D models.</sub>
 </p>
 
 > [!NOTE]
