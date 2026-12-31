@@ -88,7 +88,11 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
 
   useEffect(() => {
     const back = (event: PopStateEvent) => {
-      if (event.state?.step) store.dispatch({ type: "go", step: event.state.step });
+      const wanted: Step | undefined = event.state?.step;
+      if (!wanted) return;
+      // Skip over steps that are now closed, such as Commit after the review.
+      if (canOpen(store.get().project, wanted)) store.dispatch({ type: "go", step: wanted });
+      else window.history.back();
     };
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
