@@ -3,7 +3,20 @@
  * counts Sure answers that the client's reply contradicted.
  */
 import type { Category, Decision, Mismatch } from "@/shared/types";
-import { initialProject, reduce, type Action, type Project } from "./flow";
+import { canOpen, initialProject, reduce, type Action, type Project, type Step } from "./flow";
+
+const STEPS: Step[] = ["paste", "commit", "review", "questions", "reveal", "start"];
+
+const objects = (list: unknown) => Array.isArray(list) && list.every((item) => typeof item === "object" && item !== null);
+
+/** Damaged or out-of-date data must not leave the user on a screen with no way out. */
+function usable(project: Project): Project {
+  const { analysis, step } = project;
+  if (!STEPS.includes(step) || (analysis && !(objects(analysis.points) && objects(analysis.decisions)))) {
+    return initialProject;
+  }
+  return canOpen(project, step) ? project : { ...project, step: "paste" };
+}
 
 /** One entry per message, replaced by each new reply, so comparing a project twice does not count it twice. */
 export type PrivateRecord = Record<string, Record<string, Category>>;
@@ -22,7 +35,7 @@ function parse(raw: string | null): Saved {
   try {
     const saved = JSON.parse(raw ?? "null");
     if (saved?.version === 1 && typeof saved.project?.step === "string" && Array.isArray(saved.project.answers)) {
-      return { version: 1, project: { ...initialProject, ...saved.project }, record: saved.record ?? {} };
+      return { version: 1, project: usable({ ...initialProject, ...saved.project }), record: saved.record ?? {} };
     }
   } catch {
     // Broken data: start fresh.

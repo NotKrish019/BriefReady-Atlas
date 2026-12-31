@@ -35,6 +35,17 @@ describe("store", () => {
     }
   });
 
+  it("never leaves the app on a screen it cannot draw", () => {
+    const load = (project: object) =>
+      createStore("k", () => fakeStorage({ k: JSON.stringify({ version: 1, project }) })).get().project;
+    // Damaged data starts fresh.
+    expect(load({ step: "zzz", answers: [] })).toEqual(initialProject);
+    expect(load({ step: "review", answers: [], analysis: {}, committed: true })).toEqual(initialProject);
+    expect(load({ step: "review", answers: [], analysis: { points: [null], decisions: [] } })).toEqual(initialProject);
+    // A step that is closed goes back to Paste.
+    expect(load({ step: "review", answers: [] }).step).toBe("paste");
+  });
+
   it("still works when storage is blocked", () => {
     const store = createStore("k", () => { throw new Error("blocked"); });
     store.dispatch(analysed);

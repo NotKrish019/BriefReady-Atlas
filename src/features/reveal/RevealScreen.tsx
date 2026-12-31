@@ -78,7 +78,7 @@ export function RevealScreen(props: RevealScreenProps) {
       )}
         <p id="reply-notice" className="text-sm">
           The client&apos;s message and reply are sent to our server and to <strong>Groq</strong> to be read.
-          Your own answers are not sent.
+          Your own answers are not sent. If your client replied more than once, paste all their replies together.
         </p>
         {error && (
           <p role="alert" className={alert}>
