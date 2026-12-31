@@ -17,8 +17,8 @@
 </p>
 
 > [!NOTE]
-> **Status, 31 December 2026:** all parts are built and connected, and the automated tests pass. The finished app
-> has not yet been run with the real AI from start to end, and it is not deployed.
+> **Status, 31 December 2026:** all parts are built and connected, and the automated tests pass. The app has been
+> run with the real AI on a local machine, from pasting a message to the start plan. It is not deployed.
 
 ## The problem
 
@@ -187,7 +187,10 @@ An early run of the AI server on **invented** messages: 81 of 81 Confirmed point
 29 cases passed. In 5 of 28 messages a question was wrongly treated as answered. Fixes followed but the full set has
 not been rerun. Details are in [the server notes](src/server/NOTES.md).
 
-**Not tested yet:** the finished app with the real AI, the deployed site, and users.
+**Not tested yet:** the deployed site, and users.
+
+If the AI does not copy the client's words exactly, that point is left out, so a request can be missing from the
+review. Check the review against the message.
 
 ## Run it
 

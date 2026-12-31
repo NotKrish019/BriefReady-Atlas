@@ -17,3 +17,17 @@
 
 **To Anika**
 > Merged your work with mine and pushed, no force-push. Please `git pull --rebase`. I will add both keys on Vercel.
+
+## After the first real AI run (31 December)
+
+**To Anika:** In a real run the message said "I want a modern website with cards for each item with weight and price."
+The read model returned the quote "I want a website with cards for each item with weight and price." (it dropped
+"modern"), so the quote check removed it and the main request was missing from the review, brief and checklist. The
+rejection is correct, but the point should not be lost. Could you make the prompt stricter about copying, or let the
+server recover or retry a quote that does not match?
+
+**To Janis:** "I will send the photos myself" marks "Who updates the website" as Unclear, because "myself" is a keyword
+in `decision-lists/website.ts` (line 98). Could bare words like "myself" need an update word nearby?
+
+**To Swastik:** The Start screen says "Nothing is confirmed yet" even when the brief has confirmed fields that are not
+tasks, such as a date or a budget. Could it say "No confirmed task yet, so there is nothing safe to start."?
