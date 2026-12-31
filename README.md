@@ -180,7 +180,7 @@ xychart-beta
     title "Passing automated tests by area (31 December)"
     x-axis ["Server and API", "Flow and Commit", "Screens", "Shared and rules"]
     y-axis "Tests" 0 --> 200
-    bar [177, 40, 18, 4]
+    bar [177, 41, 18, 4]
 ```
 
 An early run of the AI server on **invented** messages: 81 of 81 Confirmed points carried an exact quote, and 26 of
