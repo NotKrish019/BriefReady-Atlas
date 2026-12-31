@@ -2,12 +2,15 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import art from "@/components/ui/illustrations/reveal.webp";
+import { canSend, MessageBox } from "@/components/ui/MessageBox";
+import { ReadingCard } from "@/components/ui/ReadingCard";
 import { ScreenFrame } from "@/components/ui/ScreenFrame";
-import { alert, card, textBox } from "@/features/app-shell/styles";
-import { MAX_MESSAGE_LENGTH } from "@/shared/limits";
 import { SAMPLE_REPLY } from "@/shared/sample";
 import type { CommitAnswer, Decision, Mismatch, ReviewMode, ReviewPoint } from "@/shared/types";
+import { MismatchCard } from "./MismatchCard";
+import { isWrongSure, sortForReveal } from "./reveal-order";
 
 export interface RevealScreenProps {
   decisions: Decision[];
@@ -29,132 +32,150 @@ export interface RevealScreenProps {
   onSubmitReply: (reply: string) => void;
 }
 
-const outcomeText: Record<Mismatch["outcome"], string> = {
-  match: "The client agrees with you",
-  differs: "The client said something different",
-  compare: "Judge this one yourself",
-  "still-open": "Still open: the reply did not settle it",
-};
+function showFromTop(element: HTMLElement | null) {
+  if (element) window.scrollTo(0, 0);
+}
 
 export function RevealScreen(props: RevealScreenProps) {
   const { decisions, answers, busy, error, mismatches, mode, record, onSubmitReply } = props;
   const [reply, setReply] = useState(props.initialReply ?? "");
-  const empty = reply.trim() === "";
-  const over = Math.max(0, reply.length - MAX_MESSAGE_LENGTH);
-  const wrongSure = (m: Mismatch) => m.outcome === "differs" && m.certainty === "sure";
+  const [editing, setEditing] = useState(false);
+  const ready = canSend(reply);
+
+  const recordBanner = record && record.total > 0 && (
+    <p className="mt-6 flex items-center gap-2 rounded-card border-[2px] border-line bg-background px-4 py-3 text-sm font-semibold text-foreground-soft">
+      <Icon name="lock" className="size-4 shrink-0" />
+      <span>
+        Your private record on this browser: {record.total} Sure answer{record.total === 1 ? "" : "s"} turned
+        out wrong (
+        {Object.entries(record.byCategory).map(([category, n]) => `${category}: ${n}`).join(", ")}).
+      </span>
+    </p>
+  );
+
+  if (mismatches && !editing && !busy && !error) {
+    const wrong = mismatches.filter(isWrongSure).length;
+    return (
+      <div key="result" ref={showFromTop}>
+        <ScreenFrame
+          step="Reveal"
+          title={wrong > 0 ? "Good thing you asked!" : "Here is how you did"}
+          intro={
+            answers.length === 0
+              ? "You skipped the Commit step, so there is nothing to compare. Their reply is still in your review."
+              : wrong > 0
+                ? `You were sure about ${wrong} ${wrong === 1 ? "thing" : "things"} your client sees differently.`
+                : "None of your Sure answers turned out wrong."
+          }
+          illustration={art}
+          icon="swap"
+        >
+          {mode === "rules-only" && (
+            <p role="status" className="mb-6 rounded-card border-[2.5px] border-foreground bg-unclear-soft p-4 shadow-pop">
+              <strong>The AI did not read this reply,</strong> so your answers were not compared. Read the
+              reply yourself, or try again.
+            </p>
+          )}
+          <ul className="grid items-start gap-5 @2xl:grid-cols-2 @4xl:gap-6">
+            {sortForReveal(mismatches).map((mismatch) => {
+              const decision = decisions.find(({ id }) => id === mismatch.decisionId);
+              const answer = answers.find(({ decisionId }) => decisionId === mismatch.decisionId);
+              const option = decision?.options.find(({ id }) => id === answer?.optionId);
+              if (!decision || !answer || !option) return null;
+              const settled =
+                mismatch.outcome === "still-open"
+                  ? props.points?.find((p) => p.decisionId === mismatch.decisionId && p.status === "confirmed")
+                  : undefined;
+              return (
+                <MismatchCard
+                  key={decision.id}
+                  mismatch={mismatch}
+                  label={decision.label}
+                  answer={option.label}
+                  settledQuote={settled?.status === "confirmed" ? settled.quote : undefined}
+                />
+              );
+            })}
+          </ul>
+          {recordBanner}
+          <div className="mx-auto mt-7 max-w-md">
+            <Button variant="secondary" className="w-full" onClick={() => setEditing(true)}>
+              Change the reply
+            </Button>
+          </div>
+          <p role="status" className="sr-only">
+            Comparison ready above
+          </p>
+        </ScreenFrame>
+      </div>
+    );
+  }
 
   return (
     <ScreenFrame
+      key="ask"
       step="Reveal"
       title="Were you right?"
-      intro="Paste your client's reply to compare it with your guesses."
+      intro="Paste their reply to see how your guesses compare."
       illustration={art}
       icon="swap"
     >
-    <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <form
-        className={card}
         onSubmit={(event) => {
           event.preventDefault();
-          if (!empty && !busy && !over) onSubmitReply(reply);
+          if (ready && !busy) {
+            setEditing(false);
+            onSubmitReply(reply);
+          }
         }}
+        className="mx-auto mt-2 max-w-2xl"
       >
-        <label htmlFor="client-reply" className="font-semibold">
-          Paste your client&apos;s reply
-        </label>
-        <textarea
-          id="client-reply"
-          className={textBox}
-          rows={5}
-          aria-invalid={over > 0}
-          value={reply}
-          onChange={(event) => setReply(event.target.value)}
-          aria-describedby="reply-notice"
-        />
-        {over > 0 && (
-        <p role="alert" className={alert}>
-          {over} characters over the limit of {MAX_MESSAGE_LENGTH}. Shorten it so nothing is left out.
-        </p>
-      )}
-        <p id="reply-notice" className="text-sm">
-          The client&apos;s message and reply are sent to our server and to <strong>Groq</strong> to be read.
-          Your own answers are not sent. If your client replied more than once, paste all their replies together.
-        </p>
-        {error && (
-          <p role="alert" className={alert}>
-            {error}
+        {mode === "rules-only" && (
+          <p role="status" className="mb-5 rounded-card border-[2.5px] border-foreground bg-unclear-soft p-4 shadow-pop">
+            <strong>The AI did not read this reply,</strong> so your answers were not compared. Read the
+            reply yourself, or try again.
           </p>
         )}
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={busy || empty || over > 0}>
-            {busy ? "Reading the reply…" : "Compare"}
-          </Button>
-          {props.offerSample && (
-            <Button variant="secondary" disabled={busy} onClick={() => setReply(SAMPLE_REPLY)}>
-              Use the sample reply
-            </Button>
-          )}
-        </div>
+        {busy ? (
+          <ReadingCard text="Reading your client's reply…" />
+        ) : (
+          <>
+            <MessageBox
+              label="Their reply"
+              placeholder="Paste the client's reply here"
+              value={reply}
+              onChange={setReply}
+              error={error}
+            />
+            <p className="mt-4 flex items-start gap-2 rounded-card border-[2px] border-line bg-background px-4 py-3 text-sm leading-snug text-foreground-soft">
+              <Icon name="lock" className="mt-0.5 size-4 shrink-0" />
+              <span>
+                The client&apos;s message and reply are sent to <strong>Groq</strong> to be read. Your own
+                answers stay in this browser.
+              </span>
+            </p>
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+              <Button type="submit" className="flex-1" disabled={!ready || busy}>
+                Compare
+              </Button>
+              {props.offerSample && (
+                <Button variant="secondary" disabled={busy} onClick={() => setReply(SAMPLE_REPLY)}>
+                  Use the sample reply
+                </Button>
+              )}
+              {mismatches && (
+                <Button variant="secondary" disabled={busy} onClick={() => setEditing(false)}>
+                  Cancel
+                </Button>
+              )}
+            </div>
+          </>
+        )}
+        {recordBanner}
+        <p role="status" className="sr-only">
+          {busy ? "Reading the reply" : ""}
+        </p>
       </form>
-
-      <p role="status" className="sr-only">
-        {busy ? "Reading the reply" : mismatches ? "Comparison ready below" : ""}
-      </p>
-
-      {mode === "rules-only" && (
-        <p role="status" className={alert}>
-          The AI did not read this reply, so your answers were not compared. Read the reply yourself, or try
-          again.
-        </p>
-      )}
-
-      {mismatches && (
-        <section aria-label="Your answers against the reply" className="flex flex-col gap-3">
-          {answers.length === 0 && <p>You skipped the Commit step, so there is nothing to compare.</p>}
-          {mismatches.map((mismatch) => {
-            const decision = decisions.find((d) => d.id === mismatch.decisionId);
-            const answer = answers.find((a) => a.decisionId === mismatch.decisionId);
-            if (!decision || !answer) return null;
-            const yours = decision.options.find((o) => o.id === answer.optionId)?.label;
-            const settled =
-              mismatch.outcome === "still-open"
-                ? props.points?.find((p) => p.decisionId === mismatch.decisionId && p.status === "confirmed")
-                : undefined;
-            const theirs = settled?.status === "confirmed" ? settled.quote : mismatch.quote;
-            return (
-              <article key={mismatch.decisionId} className={`${card} ${wrongSure(mismatch) ? "border-[5px]! border-danger!" : ""}`}>
-                <h3 className="font-semibold">{decision.label}</h3>
-                <p className="font-semibold">
-                  {wrongSure(mismatch)
-                    ? "You were sure, and it was wrong"
-                    : settled
-                      ? "Already settled in the first message: compare it yourself"
-                      : outcomeText[mismatch.outcome]}
-                </p>
-                <dl className="grid gap-2 sm:grid-cols-2">
-                  <div>
-                    <dt className="text-sm">You said ({answer.certainty === "sure" ? "Sure" : "Guessing"})</dt>
-                    <dd>{yours}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm">The client&apos;s words</dt>
-                    <dd>{theirs ? `“${theirs.text}”` : "Nothing on this"}</dd>
-                  </div>
-                </dl>
-              </article>
-            );
-          })}
-        </section>
-      )}
-
-      {record && record.total > 0 && (
-        <p className="text-sm">
-          Your private record on this browser: {record.total} Sure answer{record.total === 1 ? "" : "s"} turned
-          out wrong (
-          {Object.entries(record.byCategory).map(([category, n]) => `${category}: ${n}`).join(", ")}).
-        </p>
-      )}
-    </div>
     </ScreenFrame>
   );
 }

@@ -5,7 +5,7 @@
 import type { Category, Decision, Mismatch } from "@/shared/types";
 import { canOpen, initialProject, reduce, type Action, type Project, type Step } from "./flow";
 
-const STEPS: Step[] = ["paste", "commit", "review", "questions", "reveal", "start"];
+const STEPS: Step[] = ["paste", "commit", "review", "questions", "reveal", "brief", "start"];
 
 const objects = (list: unknown) => Array.isArray(list) && list.every((item) => typeof item === "object" && item !== null);
 

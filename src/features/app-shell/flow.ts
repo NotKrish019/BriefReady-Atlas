@@ -8,7 +8,7 @@ import type {
   Mismatch, ReplyResponse, ReviewMode, ReviewPoint,
 } from "@/shared/types";
 
-export type Step = "paste" | "commit" | "review" | "questions" | "reveal" | "start";
+export type Step = "paste" | "commit" | "review" | "questions" | "reveal" | "brief" | "start";
 
 export interface Reveal {
   reply: string;

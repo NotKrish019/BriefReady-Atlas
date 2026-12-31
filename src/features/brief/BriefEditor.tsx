@@ -27,7 +27,7 @@ function lookOf(field: BriefField): { icon: IconName; color: string } {
 export function BriefEditor({ fields, onChange }: BriefEditorProps) {
   return (
     <ScreenFrame
-      step="Start"
+      step="Brief"
       title="Your brief so far"
       intro="Anything still open stays marked until your client answers."
       illustration={art}

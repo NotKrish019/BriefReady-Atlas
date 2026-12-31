@@ -11,13 +11,14 @@ import { PasteScreen } from "@/features/paste/PasteScreen";
 import { QuestionList } from "@/features/questions/QuestionList";
 import { RevealScreen } from "@/features/reveal/RevealScreen";
 import { ReviewScreen } from "@/features/review/ReviewScreen";
+import { WelcomeScreen } from "@/features/welcome/WelcomeScreen";
 import { SAMPLE_MESSAGE } from "@/shared/sample";
 import { compareReply } from "./compare-reply";
 import { canOpen, commitDecisions, type Step } from "./flow";
 import { keepBriefEdits, keepChecklistEdits } from "./keep-edits";
 import { liveServices, sampleServices } from "./services";
 import { countRecord, createStore, recordMismatches, type Store } from "./store";
-import { alert, card, column, quiet } from "./styles";
+import { alert, card, quiet } from "./styles";
 
 const liveStore = createStore("briefready:v1", () => window.localStorage);
 const sampleStore = createStore("briefready:sample:v1", () => window.localStorage);
@@ -28,6 +29,7 @@ const STEPS: { step: Step; title: string }[] = [
   { step: "review", title: "Review" },
   { step: "questions", title: "Ask" },
   { step: "reveal", title: "Reveal" },
+  { step: "brief", title: "Brief" },
   { step: "start", title: "Start" },
 ];
 
@@ -53,7 +55,11 @@ export function BriefReadyApp() {
       {saved ? (
         <Flow store={store} saved={saved} sample={sample} />
       ) : (
-        <p className={column}>Loading…</p>
+        <div className="flex min-h-dvh flex-col items-center justify-center bg-sky px-6">
+          <div className="grid size-32 place-items-center rounded-full border-[3px] border-foreground bg-highlight shadow-pop">
+            <span className="sr-only">Loading BriefReady…</span>
+          </div>
+        </div>
       )}
     </main>
   );
@@ -63,6 +69,7 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
   const services = sample ? sampleServices : liveServices;
   const { project } = saved;
   const { step, analysis } = project;
+  const [entered, setEntered] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -184,6 +191,19 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
     project.replyPoints && project.reveal?.mode === "rules-only" ? "rules-only" : (analysis?.mode ?? "ai");
   const missing = <p className={alert}>This part could not be worked out yet.</p>;
 
+  if (!entered) {
+    return (
+      <WelcomeScreen
+        hasSaved={Boolean(analysis)}
+        onStart={() => {
+          setEntered(true);
+          if (step !== "paste") go("paste");
+        }}
+        onContinue={() => setEntered(true)}
+      />
+    );
+  }
+
   return (
     <>
       <TopBar steps={STEPS.map((s) => s.title)} current={index} />
@@ -234,77 +254,83 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
           onSubmitReply={compare}
         />
       )}
-      {step === "start" && (
-        <>
-          {outputs?.brief ? (
-            <BriefEditor
-              fields={keepBriefEdits(outputs.brief, project.brief)}
-              onChange={(brief) => store.dispatch({ type: "brief", brief })}
-            />
-          ) : (
-            missing
-          )}
-          {outputs?.checklist ? (
-            <Checklist
-              items={keepChecklistEdits(outputs.checklist, project.checklist)}
-              onChange={(checklist) => store.dispatch({ type: "checklist", checklist })}
-              decisions={analysis?.decisions}
-            />
-          ) : (
-            missing
-          )}
-        </>
-      )}
+      {step === "brief" &&
+        (outputs?.brief ? (
+          <BriefEditor
+            fields={keepBriefEdits(outputs.brief, project.brief)}
+            onChange={(brief) => store.dispatch({ type: "brief", brief })}
+          />
+        ) : (
+          missing
+        ))}
+      {step === "start" &&
+        (outputs?.checklist ? (
+          <Checklist
+            items={keepChecklistEdits(outputs.checklist, project.checklist)}
+            onChange={(checklist) => store.dispatch({ type: "checklist", checklist })}
+            decisions={analysis?.decisions}
+          />
+        ) : (
+          missing
+        ))}
 
       </div>
 
-      <div className={column}>
-        <div className="flex flex-wrap justify-between gap-3">
-          {previous && (
-            <Button variant="secondary" onClick={() => go(previous.step)}>
-              Back: {previous.title}
-            </Button>
-          )}
-          {next && step !== "commit" && (
-            // From Paste this returns to the saved project. Submitting the message again would drop the reply.
-            <Button variant={step === "paste" ? "secondary" : "primary"} onClick={() => go(next.step)}>
-              {step === "paste" ? "Continue" : "Next"}: {next.title}
-            </Button>
-          )}
-        </div>
-
-      {analysis && (
-        <div className={card}>
-          {confirmingDelete ? (
-            <>
-              <p id="delete-warning">
-                Delete the saved project and private record from this browser? This cannot be undone.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="danger" onClick={deleteEverything}>
-                  Yes, delete
-                </Button>
-                <Button
-                  variant="secondary"
-                  autoFocus
-                  aria-describedby="delete-warning"
-                  onClick={() => {
-                    cancelled.current = true;
-                    setConfirmingDelete(false);
-                  }}
-                >
-                  Cancel
-                </Button>
+      <footer className="mt-auto w-full border-t-2 border-line bg-surface px-5 py-6 lg:px-10">
+        <div className="mx-auto flex max-w-6xl flex-col gap-5">
+          {(previous || (next && step !== "commit")) && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                {previous && (
+                  <Button variant="secondary" onClick={() => go(previous.step)}>
+                    Back: {previous.title}
+                  </Button>
+                )}
               </div>
-            </>
-          ) : (
-            <button ref={deleteButton} type="button" className={quiet} onClick={() => setConfirmingDelete(true)}>
-              Delete everything
-            </button>
+              <div>
+                {next && step !== "commit" && (
+                  // From Paste this returns to the saved project. Submitting the message again would drop the reply.
+                  <Button variant={step === "paste" ? "secondary" : "primary"} onClick={() => go(next.step)}>
+                    {step === "paste" ? "Continue" : "Next"}: {next.title}
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {analysis && (
+            <div className={confirmingDelete ? `${card} mx-auto w-full max-w-xl text-center` : "flex justify-center"}>
+              {confirmingDelete ? (
+                <>
+                  <p id="delete-warning">
+                    Delete the saved project and private record from this browser? This cannot be undone.
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Button variant="danger" onClick={deleteEverything}>
+                      Yes, delete
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      autoFocus
+                      aria-describedby="delete-warning"
+                      onClick={() => {
+                        cancelled.current = true;
+                        setConfirmingDelete(false);
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <button ref={deleteButton} type="button" className={`${quiet} text-sm text-muted hover:text-foreground`} onClick={() => setConfirmingDelete(true)}>
+                  Delete everything
+                </button>
+              )}
+            </div>
           )}
         </div>
-      )}
-      </div>
+      </footer>
     </>
   );
 }
