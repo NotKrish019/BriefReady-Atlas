@@ -21,9 +21,14 @@ git config user.email "your-github-email@example.com"
 ## 4. Install and check
 ```
 npm install
+npm run build
+npm run typecheck
 npm test
 npm run dev
 ```
+Run `npm run build` once on a fresh copy. Until then `npm run typecheck` fails, because the pictures are not
+recognised.
+
 Open http://localhost:3000. You should see seven boxes, each naming its owner. That is correct for now.
 
 ## 5. Connect to GitHub
