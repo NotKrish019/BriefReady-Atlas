@@ -7,7 +7,10 @@ import { PasteScreen } from "@/features/paste/PasteScreen";
 import { QuestionList } from "@/features/questions/QuestionList";
 import { RevealScreen } from "@/features/reveal/RevealScreen";
 import { ReviewScreen } from "@/features/review/ReviewScreen";
-import { SAMPLE_ANALYSIS, SAMPLE_COMMIT_ANSWERS, SAMPLE_MESSAGE } from "@/shared/sample";
+import {
+  SAMPLE_ANALYSIS, SAMPLE_BRIEF, SAMPLE_CHECKLIST, SAMPLE_COMMIT_ANSWERS, SAMPLE_MESSAGE,
+  SAMPLE_QUESTIONS,
+} from "@/shared/sample";
 
 const ignore = () => {};
 
@@ -24,10 +27,10 @@ export function BriefReadyApp() {
       <PasteScreen onSubmit={ignore} />
       <CommitScreen decisions={decisions} onDone={ignore} />
       <ReviewScreen message={SAMPLE_MESSAGE} mode={mode} points={points} />
-      <QuestionList questions={[]} onChange={ignore} />
+      <QuestionList questions={SAMPLE_QUESTIONS} onChange={ignore} />
       <RevealScreen message={SAMPLE_MESSAGE} decisions={decisions} answers={SAMPLE_COMMIT_ANSWERS} onReply={ignore} />
-      <BriefEditor fields={[]} onChange={ignore} />
-      <Checklist items={[]} />
+      <BriefEditor fields={SAMPLE_BRIEF} onChange={ignore} />
+      <Checklist items={SAMPLE_CHECKLIST} onChange={ignore} />
     </main>
   );
 }

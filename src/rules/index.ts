@@ -1,7 +1,7 @@
 import { notBuilt } from "@/shared/not-built";
 import type {
-  BriefField, ChecklistItem, ClientQuestion, CommitAnswer, Decision,
-  MatchedPoint, Mismatch, QuoteCheck, ReplyAnswer, ReviewPoint, SortedAnswer,
+  BriefField, ChecklistItem, ClientQuestion, CommitAnswer, Decision, MatchedPoint,
+  ProjectType, Quote, QuoteCheck, ReviewPoint, SortedAnswer, Source,
 } from "@/shared/types";
 
 /*
@@ -10,14 +10,36 @@ import type {
  * exporting it from here.
  */
 
-/** Confirmed needs call 1 "settled" and call 2 "firm". Any disagreement is Unclear. */
+/** Used when the AI is unavailable. Returns "other" when unsure. */
+export function detectProjectType(_text: string): ProjectType {
+  return notBuilt("Swastik", "detectProjectType");
+}
+
+/** Exact positions of words with no fixed meaning, such as "modern" or "ASAP". */
+export function findVagueWords(_text: string, _source: Source): Quote[] {
+  return notBuilt("Swastik", "findVagueWords");
+}
+
+/**
+ * Confirmed needs call 1 "settled" and call 2 "firm". Any disagreement, or a
+ * missing check, is Unclear. With no points and no checks this is the
+ * rules-only review: vague words and keyword hits are Unclear, the rest Missing.
+ */
 export function labelPoints(
-  _message: string, _points: MatchedPoint[], _checks: QuoteCheck[], _decisions: Decision[],
+  _text: string, _source: Source, _points: MatchedPoint[], _checks: QuoteCheck[], _decisions: Decision[],
 ): ReviewPoint[] {
   return notBuilt("Swastik", "labelPoints");
 }
 
-/** Blind Spot Check, Table 4. */
+/**
+ * Combine the review with points from the client's reply. A reply may settle or
+ * reopen a decision. A Missing point from the reply never replaces anything.
+ */
+export function mergeReply(_current: ReviewPoint[], _fromReply: ReviewPoint[]): ReviewPoint[] {
+  return notBuilt("Swastik", "mergeReply");
+}
+
+/** Blind Spot Check, Table 4. An Unclear point counts as "the client said it". */
 export function sortAnswers(_points: ReviewPoint[], _answers: CommitAnswer[]): SortedAnswer[] {
   return notBuilt("Swastik", "sortAnswers");
 }
@@ -37,9 +59,4 @@ export function buildBrief(_points: ReviewPoint[], _decisions: Decision[]): Brie
 /** Safe Start. Takes client points only, like buildBrief. */
 export function buildChecklist(_points: ReviewPoint[], _decisions: Decision[]): ChecklistItem[] {
   return notBuilt("Swastik", "buildChecklist");
-}
-
-/** Mismatch Reveal. Lives with the rules because it is pure; Krish owns it. */
-export function compareReply(_answers: CommitAnswer[], _reply: ReplyAnswer[]): Mismatch[] {
-  return notBuilt("Krish", "compareReply");
 }

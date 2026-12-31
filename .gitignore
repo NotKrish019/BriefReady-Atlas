@@ -42,3 +42,6 @@ next-env.d.ts
 
 # the template is safe to commit
 !.env.example
+
+# each member's own Claude Code notes
+CLAUDE.local.md

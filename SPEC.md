@@ -34,6 +34,7 @@ Unclear or Missing. BriefReady also finds what the freelancer was sure of but th
 4. AI call 2 (Groq, `openai/gpt-oss-20b`) sees only the quotes, all in one request, and says what each commits the client to.
 5. Code applies the labels. If the two calls disagree, the point is Unclear.
 6. Code searches the message for related words before using Missing.
+   For unusual projects, the AI picks decisions by id from our own general list. It never writes one.
 7. If either AI call fails, rule-based checks run and the screen says the AI review did not run.
 
 The client's reply goes through the same steps, and its quotes are marked as coming from the reply.

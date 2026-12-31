@@ -25,6 +25,7 @@ export type Category =
   | "handover";
 
 export type PointKind =
+  | "goal"
   | "deliverable"
   | "feature"
   | "constraint"
@@ -41,8 +42,13 @@ export interface Decision {
   /** Sent to the client. */
   clientQuestion: string;
   options: DecisionOption[];
-  /** Searched for in the message before the decision may be called Missing. */
+  /** Whole words searched for before the decision may be called Missing. */
   keywords: string[];
+  /**
+   * Safe Start: while this decision is open, any task containing one of these
+   * whole words must wait. "everything" blocks every task, [] blocks none.
+   */
+  affects: "everything" | string[];
   /** 3 changes the work most. Used to order questions. */
   impact: 1 | 2 | 3;
 }
@@ -125,6 +131,7 @@ export interface ChecklistItem {
   id: string;
   task: string;
   quote: Quote;
+  editedByUser: boolean;
   status: "start-now" | "wait";
   /** Decision ids still open. Empty when status is "start-now". */
   waitingOn: string[];
@@ -133,7 +140,8 @@ export interface ChecklistItem {
 /** Mismatch Reveal: what the client's reply said, against the freelancer's answer. */
 export interface Mismatch {
   decisionId: string;
-  outcome: "match" | "differs" | "still-open";
+  /** "compare" means the reply fits no listed option, so the freelancer judges. */
+  outcome: "match" | "differs" | "compare" | "still-open";
   certainty: CommitAnswer["certainty"];
   quote: Quote | null;
 }
@@ -166,11 +174,13 @@ export interface AnalyseResponse {
 export interface ReplyRequest {
   message: string;
   reply: string;
-  decisions: Decision[];
+  /** Ids only. The server looks up its own text, so nobody can alter the AI prompt. */
+  decisionIds: string[];
 }
 export interface ReplyResponse {
   mode: ReviewMode;
   answers: ReplyAnswer[];
+  /** Points from the reply only. Combine with the review using mergeReply. */
   points: ReviewPoint[];
 }
 

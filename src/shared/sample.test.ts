@@ -1,12 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { SAMPLE_ANALYSIS, SAMPLE_COMMIT_ANSWERS, SAMPLE_MESSAGE } from "./sample";
+import {
+  SAMPLE_ANALYSIS, SAMPLE_BRIEF, SAMPLE_CHECKLIST, SAMPLE_COMMIT_ANSWERS,
+  SAMPLE_MESSAGE, SAMPLE_REPLY, SAMPLE_REPLY_RESULT,
+} from "./sample";
+import type { Quote } from "./types";
 
 describe("sample data keeps the contract", () => {
-  it("quotes the message exactly", () => {
-    for (const point of SAMPLE_ANALYSIS.points) {
-      if (point.status === "missing") continue;
-      const { start, end, text } = point.quote;
-      expect(SAMPLE_MESSAGE.slice(start, end)).toBe(text);
+  it("quotes the client exactly", () => {
+    const points = [...SAMPLE_ANALYSIS.points, ...SAMPLE_REPLY_RESULT.points];
+    const quotes: Quote[] = points.flatMap((p) => (p.status === "missing" ? [] : [p.quote]));
+    expect(quotes.length).toBeGreaterThan(0);
+    for (const { source, start, end, text } of quotes) {
+      const clientText = source === "request" ? SAMPLE_MESSAGE : SAMPLE_REPLY;
+      expect(clientText.slice(start, end)).toBe(text);
+    }
+  });
+
+  it("only fills the brief from confirmed points, and waits for open decisions", () => {
+    const confirmed = SAMPLE_ANALYSIS.points.filter((p) => p.status === "confirmed").map((p) => p.id);
+    for (const field of SAMPLE_BRIEF) expect(field.value !== null).toBe(confirmed.includes(field.id));
+    for (const item of SAMPLE_CHECKLIST) {
+      expect(confirmed).toContain(item.id);
+      expect(item.status === "wait").toBe(item.waitingOn.length > 0);
     }
   });
 
