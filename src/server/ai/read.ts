@@ -27,7 +27,8 @@ greetings, contact details and questions about the freelancer's price.
 - decisionId: the id of the listed decision that the quote answers, fully or partly. Use null when the quote only
   mentions the topic. Wanting photos does not say who supplies them. The date of an event is not a deadline unless the
   client says the work is needed by then.
-- settled: true when the client has clearly said it and a builder could act on it. Asking the freelancer to do something
+- settled: true when the client has clearly said it and a builder could act on it. A want is settled only if it names what
+  should be made or done. "Something for my shop, like the famous brands" names nothing, so it is not settled. Asking the freelancer to do something
   is settled, even as a question ("Could you handle the hosting?"). Settled is false when it is unsure, conditional, or
   could mean two different things. A deadline tied to a private event with no date given ("before we move house") is not
   settled, because the freelancer cannot know when that is. It is also false when the client says something is decided, agreed or confirmed but

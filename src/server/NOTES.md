@@ -26,28 +26,25 @@ nothing in it is Confirmed.
 **Provisional.** The messages were invented by Claude, not real client requests, and the labels came from stand-in rules,
 because the real ones were not pushed yet. Repeat this with the real rules and real messages before publishing any number.
 
-This was the largest single run. It came after several smaller runs that were used to improve the AI instructions.
+This is one full run of the current code. The AI instructions had been improved using these same messages, so expect new
+messages to do somewhat worse.
 
 | | Result |
 |---|---|
-| Messages | 25, plus one reply. The instructions had been tuned on 15 of them, and 10 were new |
-| Confirmed points with an exact quote | 71 of 71 |
-| Confirmed points that look doubtful when read by hand | 4 of 71 |
+| Messages | 26, plus one reply |
+| Finished with the AI, no fallback | All 27 |
+| Confirmed points with an exact quote | 99 of 99 |
+| Confirmed points that look doubtful when read by hand | 5 of 99 |
 | Quotes the AI changed, caught and dropped | 1 |
-| Finished with the AI | 24 of 25 messages, and the reply. One used the fallback after a Groq error |
 
-The 4 doubtful ones:
-- "need something for my business like the big companies have" was Confirmed, although it says almost nothing.
-- "The manual is a Word file" was Confirmed as the answer to who supplies the material.
-- "one page site" and a list of four pages were both Confirmed in one review, although they conflict.
-- "before our anniversary party" was Confirmed as a deadline, with no date given.
+The 5 doubtful ones:
+- "one page site" and a list of four pages were both Confirmed in one review, although they conflict (2 points).
+- "The manual is a Word file" was Confirmed as the answer to which file format is wanted.
+- "Must look classy on a paper cup" became the statement "must look on a paper cup".
+- "I don't think we need online payment" became a plain "we don't need online payment".
 
-**Changed after that run,** so the table describes the version before these fixes. Only the affected messages were run again,
-and they passed:
-- A failed answer is tried once more with less thinking, and long messages start that way.
-- Unusual projects always get eight decisions, so there is something left to ask.
-- A deadline tied to a private event with no date is Unclear.
-- Up to 40 points are kept, not 20. A 5,900-character message had lost its deadline at the end.
+The check is sometimes too careful: "I can courier the forms" and "please don't use a coffee bean" came out Unclear. That is
+the safe direction, because the freelancer is asked instead of misled.
 
 ## Known limits
 - Groq allows 100 requests a day and 8,000 tokens a minute for each model. One review uses one request on each model, and
