@@ -1,6 +1,6 @@
 # Submission notes (rounds 2 and 3)
 
-Text to reuse in the write-up. The README no longer carries the AI disclosure or the known limits, and the
+Text to reuse in the write-up. Keep the AI disclosure and the known limits in the write-up, since the
 rounds ask for both.
 
 ## AI models, services and tools

@@ -31,3 +31,6 @@ in `decision-lists/website.ts` (line 98). Could bare words like "myself" need an
 
 **To Swastik:** The Start screen says "Nothing is confirmed yet" even when the brief has confirmed fields that are not
 tasks, such as a date or a budget. Could it say "No confirmed task yet, so there is nothing safe to start."?
+
+**To Anika and Janis:** On the real AI, "the user's experience should be easy and understandable" came out Confirmed,
+although "easy" and "understandable" have no fixed meaning. Should these be flagged as vague?
