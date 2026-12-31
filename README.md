@@ -300,14 +300,6 @@ npm run typecheck && npm test && npm run lint
 
 ---
 
-## Known limits
-
-- Per-visitor request limiting (20 requests/hour) lives in server memory, so it is per server instance.
-- Messages and replies are capped at 6,000 characters.
-- If the AI paraphrases instead of copying exact words, the quote matcher drops that point &mdash; always read the brief beside the client&rsquo;s original message.
-
----
-
 ## Team
 
 | Member | Focus |
