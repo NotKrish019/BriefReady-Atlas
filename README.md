@@ -308,12 +308,6 @@ npm run typecheck && npm test && npm run lint
 
 ---
 
-## AI disclosure
-
-AI (Groq) is used inside BriefReady solely to read client text and second-check quotes; deterministic code controls every label, blind spot, question ranking, and Safe Start decision. AI coding assistants (including Claude Code) helped write the code and illustrations.
-
----
-
 ## Team
 
 | Member | Focus |
