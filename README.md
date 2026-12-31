@@ -302,12 +302,42 @@ npm run typecheck && npm test && npm run lint
 
 ## Team
 
-| Member | Focus |
-|---|---|
-| **Krish** | App shell, browser saving, reply comparison, GitHub &amp; deployment |
-| **Swastik Parmar** | Visual design, animated Welcome screen, mascot, UI components &amp; screens |
-| **Anika Jain** | Server pipeline, PII masking, dual-model Groq calls, quote matching &amp; fallback |
-| **Janis Malhotra** | Deterministic rules, decision lists, blind spots, Safe Start &amp; invariant tests |
+<table align="center">
+  <tr>
+    <td align="center" width="25%">
+      <a href="https://github.com/NotKrish019">
+        <img src="https://avatars.githubusercontent.com/u/193778555?v=4&s=160" width="92" alt="Krish" /><br />
+        <sub><b>Krish</b></sub>
+      </a><br />
+      <sub><a href="https://github.com/NotKrish019">@NotKrish019</a></sub><br /><br />
+      <sub><b>App Flow &amp; Core</b><br />Browser saving, reply comparison, GitHub &amp; deployment</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://github.com/swastikparmar987">
+        <img src="https://avatars.githubusercontent.com/u/93117071?v=4&s=160" width="92" alt="Swastik Parmar" /><br />
+        <sub><b>Swastik Parmar</b></sub>
+      </a><br />
+      <sub><a href="https://github.com/swastikparmar987">@swastikparmar987</a></sub><br /><br />
+      <sub><b>Design &amp; Frontend</b><br />Welcome screen, mascot, UI kit, animations &amp; screens</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://github.com/anikabin-lang">
+        <img src="https://avatars.githubusercontent.com/u/237443927?v=4&s=160" width="92" alt="Anika Jain" /><br />
+        <sub><b>Anika Jain</b></sub>
+      </a><br />
+      <sub><a href="https://github.com/anikabin-lang">@anikabin-lang</a></sub><br /><br />
+      <sub><b>AI &amp; Server</b><br />PII masking, dual-model Groq calls, quote matcher &amp; fallback</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://github.com/janismalhotra-29">
+        <img src="https://avatars.githubusercontent.com/u/237444286?v=4&s=160" width="92" alt="Janis Malhotra" /><br />
+        <sub><b>Janis Malhotra</b></sub>
+      </a><br />
+      <sub><a href="https://github.com/janismalhotra-29">@janismalhotra-29</a></sub><br /><br />
+      <sub><b>Rules &amp; Testing</b><br />Decision lists, blind spots, Safe Start &amp; invariant tests</sub>
+    </td>
+  </tr>
+</table>
 
 <p align="center">
   <sub>Built with care &mdash; and zero unverified guesses.</sub>
