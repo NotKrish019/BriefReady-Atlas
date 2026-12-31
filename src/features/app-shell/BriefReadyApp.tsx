@@ -72,6 +72,7 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
   const { project } = saved;
   const { step, analysis } = project;
   const [entered, setEntered] = useState(false);
+  const [freshPaste, setFreshPaste] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -134,7 +135,14 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
 
   function go(next: Step) {
     setError(null);
+    if (next !== "paste") setFreshPaste(false);
     store.dispatch({ type: "go", step: next });
+  }
+
+  function startNewBrief() {
+    setError(null);
+    setFreshPaste(true);
+    store.dispatch({ type: "go", step: "paste" });
   }
 
   async function run(work: (stale: () => boolean) => Promise<void>) {
@@ -161,7 +169,10 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
       // Reuse the saved AI review of the same message. A rules-only one is tried again.
       const reuse = project.message === message && analysis?.mode === "ai" ? analysis : null;
       const result = reuse ?? (await services.analyse(message));
-      if (!stale()) store.dispatch({ type: "analysed", message, analysis: result });
+      if (!stale()) {
+        setFreshPaste(false);
+        store.dispatch({ type: "analysed", message, analysis: result });
+      }
     });
 
   const compare = (reply: string) =>
@@ -182,6 +193,7 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
     liveStore.deleteEverything();
     sampleStore.deleteEverything();
     setBusy(false);
+    setFreshPaste(false);
     setError(null);
     setConfirmingDelete(false);
   }
@@ -199,7 +211,7 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
         hasSaved={Boolean(analysis)}
         onStart={() => {
           setEntered(true);
-          if (step !== "paste") go("paste");
+          startNewBrief();
         }}
         onContinue={() => setEntered(true)}
       />
@@ -213,9 +225,15 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
         <p className={`${alert} mx-4 mt-3`}>Sample data mode: invented results, not an AI reading.</p>
       )}
 
-      <div ref={screen}>
+      <div ref={screen} className="flex-1 bg-surface">
       {step === "paste" && (
-        <PasteScreen key={project.message} busy={busy} error={error} initialMessage={project.message} onSubmit={analyse} />
+        <PasteScreen
+          key={freshPaste ? "fresh-paste" : project.message}
+          busy={busy}
+          error={error}
+          initialMessage={freshPaste ? "" : project.message}
+          onSubmit={analyse}
+        />
       )}
       {step === "commit" && analysis && (
         <CommitScreen
@@ -287,7 +305,7 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
               <p className="pt-1 pb-2 break-words whitespace-pre-wrap">{project.message}</p>
             </details>
           )}
-          {(previous || (next && step !== "commit")) && (
+          {(previous || (next && step !== "commit") || step === "start") && (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 {previous && (
@@ -297,11 +315,17 @@ function Flow({ store, saved, sample }: { store: Store; saved: ReturnType<Store[
                 )}
               </div>
               <div>
-                {next && step !== "commit" && (
+                {next && step !== "commit" ? (
                   // From Paste this returns to the saved project. Submitting the message again would drop the reply.
                   <Button variant={step === "paste" ? "secondary" : "primary"} onClick={() => go(next.step)}>
                     {step === "paste" ? "Continue" : "Next"}: {next.title}
                   </Button>
+                ) : (
+                  step === "start" && (
+                    <Button onClick={startNewBrief}>
+                      Start a new brief
+                    </Button>
+                  )
                 )}
               </div>
             </div>

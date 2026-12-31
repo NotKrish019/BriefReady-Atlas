@@ -5,7 +5,7 @@ import { StepIndicator, type StepIndicatorProps } from "./StepIndicator";
 /** The name and the progress, on the same sky as the screen under it. */
 export function TopBar({ steps, current }: StepIndicatorProps) {
   return (
-    <div className={`${displayFont.className} bg-sky px-5 pt-4 pb-2 lg:px-10 lg:pt-5`}>
+    <div className={`${displayFont.className} bg-sky px-5 pt-4 pb-3 lg:px-10 lg:pt-5 lg:pb-4`}>
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
         <h1 className="flex items-center gap-2 text-xl tracking-tight lg:text-2xl">
           <span className="animate-stamp">

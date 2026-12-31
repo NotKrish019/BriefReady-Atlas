@@ -54,15 +54,22 @@ export function RevealScreen(props: RevealScreenProps) {
   );
 
   if (mismatches && !editing && !busy && !error) {
+    const skippedCommit = answers.length === 0;
     const wrong = mismatches.filter(isWrongSure).length;
     return (
       <div key="result" ref={showFromTop}>
         <ScreenFrame
           step="Reveal"
-          title={wrong > 0 ? "Good thing you asked!" : "Here is how you did"}
+          title={
+            skippedCommit
+              ? "Reply added to your review"
+              : wrong > 0
+                ? "Good thing you asked!"
+                : "Here is how you did"
+          }
           intro={
-            answers.length === 0
-              ? "You skipped the Commit step, so there is nothing to compare. Their reply is still in your review."
+            skippedCommit
+              ? "You skipped the Commit step, so there are no guesses to compare."
               : wrong > 0
                 ? `You were sure about ${wrong} ${wrong === 1 ? "thing" : "things"} your client sees differently.`
                 : "None of your Sure answers turned out wrong."
@@ -76,27 +83,42 @@ export function RevealScreen(props: RevealScreenProps) {
               reply yourself, or try again.
             </p>
           )}
-          <ul className="grid items-start gap-5 @2xl:grid-cols-2 @4xl:gap-6">
-            {sortForReveal(mismatches).map((mismatch) => {
-              const decision = decisions.find(({ id }) => id === mismatch.decisionId);
-              const answer = answers.find(({ decisionId }) => decisionId === mismatch.decisionId);
-              const option = decision?.options.find(({ id }) => id === answer?.optionId);
-              if (!decision || !answer || !option) return null;
-              const settled =
-                mismatch.outcome === "still-open"
-                  ? props.points?.find((p) => p.decisionId === mismatch.decisionId && p.status === "confirmed")
-                  : undefined;
-              return (
-                <MismatchCard
-                  key={decision.id}
-                  mismatch={mismatch}
-                  label={decision.label}
-                  answer={option.label}
-                  settledQuote={settled?.status === "confirmed" ? settled.quote : undefined}
-                />
-              );
-            })}
-          </ul>
+          {skippedCommit ? (
+            <div className="mx-auto max-w-lg animate-bubble rounded-card border-[2.5px] border-dashed border-foreground bg-background p-6 text-center shadow-pop">
+              <span className="mx-auto mb-3 grid size-12 place-items-center rounded-full border-[2.5px] border-foreground bg-highlight">
+                <Icon name="check" className="size-6" />
+              </span>
+              <h3 className="text-xl font-extrabold tracking-tight text-foreground">
+                Nothing to grade this time
+              </h3>
+              <p className="mt-1.5 text-foreground-soft">
+                Your client&rsquo;s reply is merged into <strong>Review</strong>, <strong>Brief</strong>, and{" "}
+                <strong>Start</strong>. Next time, answer the Commit step to catch your blind spots here.
+              </p>
+            </div>
+          ) : (
+            <ul className="grid items-start gap-5 @2xl:grid-cols-2 @4xl:gap-6">
+              {sortForReveal(mismatches).map((mismatch) => {
+                const decision = decisions.find(({ id }) => id === mismatch.decisionId);
+                const answer = answers.find(({ decisionId }) => decisionId === mismatch.decisionId);
+                const option = decision?.options.find(({ id }) => id === answer?.optionId);
+                if (!decision || !answer || !option) return null;
+                const settled =
+                  mismatch.outcome === "still-open"
+                    ? props.points?.find((p) => p.decisionId === mismatch.decisionId && p.status === "confirmed")
+                    : undefined;
+                return (
+                  <MismatchCard
+                    key={decision.id}
+                    mismatch={mismatch}
+                    label={decision.label}
+                    answer={option.label}
+                    settledQuote={settled?.status === "confirmed" ? settled.quote : undefined}
+                  />
+                );
+              })}
+            </ul>
+          )}
           {recordBanner}
           <div className="mx-auto mt-7 max-w-md">
             <Button variant="secondary" className="w-full" onClick={() => setEditing(true)}>
