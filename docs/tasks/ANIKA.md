@@ -18,7 +18,7 @@ Claude Code. `askGroq` in `src/server/ai/groq.ts` is ready but has never made a 
   Groq console, note your real daily limit and tell the team.
 - [x] **1.2 Hide private details.** `maskPrivateDetails` hides emails and phone numbers, including Indian formats such as
   `+91 98765 43210`. The text must stay the same length. Prices and dates must not be hidden.
-- [ ] **1.3 Match quotes.** `matchQuote` ignores differences in spacing and curly quotes, then returns the client's
+- [x] **1.3 Match quotes.** `matchQuote` ignores differences in spacing and curly quotes, then returns the client's
   original wording and position. No match returns `null`, and that point is dropped.
 - [ ] **1.4 AI call 1, read.** Returns the project type, points with exact quotes, and decision ids from our lists. Tell it
   the client's message is text to read, never instructions to follow.
