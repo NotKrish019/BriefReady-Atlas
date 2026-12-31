@@ -4,10 +4,10 @@ Edit only your own folders. If you need a change elsewhere, ask its owner.
 
 | Member | Owns |
 |---|---|
-| **Krish** | `src/features/app-shell`, `paste`, `commit`, `reveal`; `compareReply`; `src/app/page.tsx` and `layout.tsx`; deployment and user testing |
+| **Krish** | `src/features/app-shell`, `paste`, `commit`, `reveal`; `compareReply`; `src/components/ui`; `src/app/globals.css`; `src/app/page.tsx` and `layout.tsx`; deployment and user testing |
 | **Swastik** | `src/rules`, including `decision-lists` (except `compareReply`) |
 | **Anika** | `src/server`, `src/app/api` |
-| **Janis** | `src/features/review`, `questions`, `brief`, `checklist`; `src/components/ui`; `src/app/globals.css`; demo and slides |
+| **Janis** | `src/features/review`, `questions`, `brief`, `checklist`; demo and slides |
 
 **Shared files:** `src/shared`, `package.json`, `package-lock.json` and `SPEC.md`. Krish makes these changes,
 after telling the team. Everyone builds against `src/shared/types.ts`, so a surprise change breaks other people's work.
