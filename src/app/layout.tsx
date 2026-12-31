@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   description: "Turn a client message into a brief that separates what they said from what you assumed.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
