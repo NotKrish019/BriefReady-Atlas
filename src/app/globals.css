@@ -115,6 +115,12 @@
   --animate-bob: bob 2.2s ease-in-out 0.7s infinite alternate;
   --animate-skim: skim 2.4s ease-in-out infinite;
   --animate-fly: fly 1.25s cubic-bezier(0.45, 0.05, 0.6, 1) both;
+  --animate-curtain: curtain 0.65s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+  --animate-letter: letter 0.7s var(--ease-spring) calc(var(--i, 0) * 55ms + 120ms) both;
+  --animate-pill: pill 0.75s var(--ease-spring) calc(var(--i, 0) * 110ms + 380ms) both;
+  --animate-pill-float: pill-float 3.6s ease-in-out calc(var(--i, 0) * 0.45s + 1s) infinite alternate;
+  --animate-splash-bar: splash-bar 0.9s cubic-bezier(0.25, 0.9, 0.35, 1) both;
+  --animate-halo: halo 2.8s ease-in-out infinite;
 
   @keyframes rise {
     from { transform: translateY(30rem); }
@@ -231,6 +237,31 @@
     55% { opacity: 1; transform: translate(-3.5rem, -20rem) rotate(-14deg); }
     100% { opacity: 0; transform: translate(20rem, -46rem) rotate(14deg) scale(1.15); }
   }
+  @keyframes curtain {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(-102%); opacity: 1; visibility: hidden; }
+  }
+  @keyframes letter {
+    from { opacity: 0; transform: translateY(0.7em) rotate(calc((var(--i, 0) - 4) * 3deg)) scale(0.45); }
+    65% { opacity: 1; transform: translateY(-0.1em) rotate(0deg) scale(1.08); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pill {
+    from { opacity: 0; transform: translateY(1.8rem) scale(0.55) rotate(-10deg); }
+    to { opacity: 1; transform: translateY(0) scale(1) rotate(var(--tilt, 0deg)); }
+  }
+  @keyframes pill-float {
+    from { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+    to { transform: translateY(-8px) rotate(calc(var(--tilt, 0deg) + 2deg)); }
+  }
+  @keyframes splash-bar {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes halo {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.045) rotate(2deg); }
+  }
 }
 
 @layer base {
@@ -330,6 +361,13 @@
     grid-area: 1 / 1;
     min-width: 0;
   }
+}
+
+/* Chunky comic outline for the cartoonish brand wordmark. Scales cleanly with text size. */
+@utility brand-stroke {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.14em var(--foreground);
+  text-shadow: 0 0.1em 0 var(--foreground);
 }
 
 /* Not in a layer, so it wins over every animate-* class. */

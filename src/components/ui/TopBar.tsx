@@ -1,4 +1,4 @@
-import { displayFont } from "./font";
+import { brandFont, displayFont } from "./font";
 import { Mascot } from "./Mascot";
 import { StepIndicator, type StepIndicatorProps } from "./StepIndicator";
 
@@ -13,7 +13,9 @@ export function TopBar({ steps, current }: StepIndicatorProps) {
               <Mascot className="size-11 hover:[animation:wiggle_0.7s_ease-in-out] lg:size-13" />
             </span>
           </span>
-          BriefReady
+          <span className={`${brandFont.className} text-2xl font-bold tracking-normal lg:text-[1.75rem]`}>
+            Brief<span className="text-foreground">Ready</span>
+          </span>
         </h1>
         <StepIndicator steps={steps} current={current} />
       </div>
