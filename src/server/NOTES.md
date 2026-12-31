@@ -54,6 +54,13 @@ the sample reply to the review all worked. Safe Start marked three tasks "start 
 - Logo: "two or three options" and "vector files wanted", while the kind of logo and its style were still open.
 - Law firm: "5 page website for law firm", while the text, the photos and how customers order were still open.
 
+**Checked again after Janis's fix:** all three now wait, on the same saved AI reviews. The logo and law firm messages were
+also run again with the real AI and passed.
+
+That check found one more fault, on our side. "I don't think we need online payment" settled how customers order, although
+it only rules out one way. Code now lets a plain no settle a question only if the question has two answers, or an answer
+that is itself a no, such as "No fixed date".
+
 ## Known limits
 - Groq's free plan allows 100 requests, 200,000 tokens and 8,000 tokens a minute for each model. The tokens run out first.
   They are counted for the whole Groq organisation, so a second key in the same one adds nothing.

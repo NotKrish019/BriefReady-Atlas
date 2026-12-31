@@ -47,9 +47,8 @@ Check everything the AI returns before using it: unknown ids, wrong types and in
   *(First run done on invented messages. Real ones are still needed. See src/server/NOTES.md.)*
 - [ ] **3.2 Check the logs.** No message, quote or key may appear in them.
   *(Clean in tests and on a local production server. Check Vercel's logs too.)*
-- [ ] **3.3 Test Janis's work:** labels, blind spots and Safe Start on five messages.
-  *(First check done on 26 real AI reviews of invented messages. Findings are in
-  src/server/NOTES.md. Check again after Janis's fixes.)*
+- [x] **3.3 Test Janis's work:** labels, blind spots and Safe Start on five messages.
+  *(Done on 29 saved AI reviews of invented messages. Three faults found and fixed. See src/server/NOTES.md.)*
 - [ ] **3.4 Write half a page** on the two AI calls, privacy and the fallback, and give it to Swastik.
   *(Draft in src/server/NOTES.md. Update the numbers after the real run, then send it.)*
 
