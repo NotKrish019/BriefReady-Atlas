@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.svg?v=2" alt="BriefReady: keep the AI's guesses out of the brief" width="100%">
+  <a href="https://briefready-self-omega.vercel.app"><img src="docs/submission/media/hero.webp" alt="BriefReady: know what your client actually said. A laptop shows a review with 3 Confirmed, 3 Unclear and 8 Missing points." width="100%"></a>
 </p>
 
 <h3 align="center">
@@ -7,7 +7,14 @@
 </h3>
 
 <p align="center">
-  Paste a client&rsquo;s message and get an editable brief where every point is <b>Confirmed</b>, <b>Unclear</b>, or <b>Missing</b> &mdash; with exact quotes, blind-spot detection, and a Safe Start checklist.
+  Paste a client&rsquo;s message. Get an editable brief where every point is <b>Confirmed</b>, <b>Unclear</b> or <b>Missing</b>,<br>
+  with their exact words as proof.
+</p>
+
+<p align="center">
+  <a href="https://briefready-self-omega.vercel.app"><img src="docs/submission/media/btn-live.webp" alt="Try it live" height="58"></a>
+  &nbsp;&nbsp;
+  <a href="docs/submission/media/briefready-launch.mp4"><img src="docs/submission/media/btn-film.webp" alt="Watch the film" height="58"></a>
 </p>
 
 <p align="center">
@@ -22,7 +29,8 @@
 
 <p align="center">
   <a href="#the-problem"><b>Problem</b></a> &nbsp;&middot;&nbsp;
-  <a href="#the-experience"><b>Screens</b></a> &nbsp;&middot;&nbsp;
+  <a href="#see-it-work"><b>See it work</b></a> &nbsp;&middot;&nbsp;
+  <a href="#seven-small-steps"><b>Steps</b></a> &nbsp;&middot;&nbsp;
   <a href="#what-makes-it-different"><b>Features</b></a> &nbsp;&middot;&nbsp;
   <a href="#why-you-can-trust-a-label"><b>Trust</b></a> &nbsp;&middot;&nbsp;
   <a href="#system-architecture"><b>Architecture</b></a> &nbsp;&middot;&nbsp;
@@ -31,8 +39,16 @@
   <a href="#run-it"><b>Run it</b></a>
 </p>
 
+<p align="center">
+  <a href="docs/submission/media/briefready-launch.mp4"><img src="docs/submission/media/film-preview.webp" alt="Short looping preview of the BriefReady film: a laptop opens, a message is typed, result cards lift off the screen, and seven phones show the seven steps" width="100%"></a>
+</p>
+
+<p align="center">
+  <sub><b><a href="docs/submission/media/briefready-launch.mp4">Watch the full film with sound</a></b> (46 seconds). The screens and results come from a real run of the app with live Groq AI,<br>on a bakery message we made up. The laptop and phones are 3D models.</sub>
+</p>
+
 > [!NOTE]
-> **Status &middot; 31 December 2026:** Every screen, the animated Welcome experience, dual-model Groq analysis, quote verification, and all deterministic rules are built and connected. **522 automated tests pass** (`typecheck`, `test`, `lint`, and `next build` all green), and the app runs end-to-end with real Groq AI locally. **Live site:** https://briefready-self-omega.vercel.app (the AI keys are not added there yet, so it shows the rule-based review). *Not yet tested with external users.*
+> **Status &middot; 1 January 2027:** All seven screens, the two-model Groq review, quote checking and the rules are built and connected. **522 automated tests pass**, and the full app has run with real Groq AI on our own computers. The [live site](https://briefready-self-omega.vercel.app) does not have its AI keys yet, so it shows the simpler rules-only review and says so. *Not yet tested with people outside the team.*
 
 ---
 
@@ -52,9 +68,44 @@ You already picture the colours, the pages, and the deadline. So does a normal A
 
 ---
 
-## The experience
+## See it work
 
-Designed **mobile-first** with tactile cartoon visuals, smooth spring animations, an interactive mascot logo (eyes track your pointer and blink while reading), and a full desktop layout. **No login. No database. Everything stays in your browser.**
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/submission/media/clip-guess.webp" alt="On a phone, the freelancer picks Pay online and marks it Sure" width="100%"><br>
+      <b>You guess first</b><br>
+      <sub>Say what you think the client wants, and how sure you are.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/submission/media/clip-exact.webp" alt="Cards for 3 Confirmed, 3 Unclear and 8 Missing lift off the laptop, followed by two cards with the client's exact quotes" width="100%"><br>
+      <b>See what they really said</b><br>
+      <sub>Every Confirmed point carries the client&rsquo;s exact words.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/submission/media/clip-reveal.webp" alt="A card reads: You were sure. They said something else. The guess was Pay online, the client replied: The form should just send us an enquiry." width="100%"><br>
+      <b>Catch your blind spot</b><br>
+      <sub>You were sure it was &ldquo;Pay online&rdquo;. They only wanted an enquiry form.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/submission/media/clip-brief.webp" alt="Brief fields lift off the laptop. Six are filled with client quotes and three say To be confirmed" width="100%"><br>
+      <b>Get an honest brief</b><br>
+      <sub>What is known is filled in. The rest says &ldquo;To be confirmed&rdquo;.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Seven small steps
+
+<p align="center">
+  <img src="docs/submission/media/steps.webp" alt="Seven phones showing the seven steps: Paste, Commit, Review, Ask, Reveal, Brief and Start" width="100%">
+</p>
+
+**No login. No database.** Your project stays in your browser. Only the client&rsquo;s text goes out for the AI review, with phone numbers, emails and UPI IDs hidden first.
 
 <table align="center">
   <tr>
@@ -245,7 +296,7 @@ No accounts, no cookies, no database. Unusual PII formats can slip past masking;
 
 ```mermaid
 xychart-beta
-    title "Passing automated tests by area (522 total, 31 December 2026)"
+    title "Passing automated tests by area (522 total, 1 January 2027)"
     x-axis ["Rules & Shared", "Server & API", "Flow & Commit", "UI Screens"]
     y-axis "Passing tests" 0 --> 300
     bar [259, 195, 47, 21]
@@ -261,7 +312,7 @@ xychart-beta
 
 An early live-AI run on **invented** messages gave 81 of 81 Confirmed points carrying an exact quote, with 26 of 29 cases passing. In 5 of 28 messages a question was wrongly treated as answered; fixes followed, though the full live set has not been rerun. Full details live in [src/server/NOTES.md](src/server/NOTES.md).
 
-**Not tested yet:** deployed production hosting and external user-test pairs.
+**Not tested yet:** the AI review on the live site, and people outside the team.
 
 ---
 
