@@ -43,10 +43,6 @@
   <a href="https://cdn.jsdelivr.net/gh/NotKrish019/BriefReady-Atlas@f144e97/docs/submission/media/briefready-launch.mp4"><img src="docs/submission/media/film-preview.webp" alt="Short looping preview of the BriefReady film: a laptop opens, a message is typed, result cards lift off the screen, and seven phones show the seven steps" width="100%"></a>
 </p>
 
-<p align="center">
-  <sub><b><a href="https://cdn.jsdelivr.net/gh/NotKrish019/BriefReady-Atlas@f144e97/docs/submission/media/briefready-launch.mp4">Watch the full film with sound</a></b> (46 seconds). The screens and results come from a real run of the app with live Groq AI,<br>on a bakery message we made up. The laptop and phones are 3D models.</sub>
-</p>
-
 ---
 
 ## The problem
