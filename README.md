@@ -28,15 +28,15 @@
 </p>
 
 <p align="center">
-  <a href="#the-problem"><b>Problem</b></a> &nbsp;&middot;&nbsp;
-  <a href="#see-it-work"><b>See it work</b></a> &nbsp;&middot;&nbsp;
-  <a href="#seven-small-steps"><b>Steps</b></a> &nbsp;&middot;&nbsp;
-  <a href="#what-makes-it-different"><b>Features</b></a> &nbsp;&middot;&nbsp;
-  <a href="#why-you-can-trust-a-label"><b>Trust</b></a> &nbsp;&middot;&nbsp;
-  <a href="#system-architecture"><b>Architecture</b></a> &nbsp;&middot;&nbsp;
-  <a href="#privacy"><b>Privacy</b></a> &nbsp;&middot;&nbsp;
-  <a href="#testing"><b>Testing</b></a> &nbsp;&middot;&nbsp;
-  <a href="#run-it"><b>Run it</b></a>
+  <a href="#the-problem"><img src="docs/submission/media/nav-problem.webp" alt="Problem" height="47"></a>
+  <a href="#see-it-work"><img src="docs/submission/media/nav-see-it-work.webp" alt="See it work" height="47"></a>
+  <a href="#seven-small-steps"><img src="docs/submission/media/nav-steps.webp" alt="Steps" height="47"></a>
+  <a href="#what-makes-it-different"><img src="docs/submission/media/nav-features.webp" alt="Features" height="47"></a>
+  <a href="#why-you-can-trust-a-label"><img src="docs/submission/media/nav-trust.webp" alt="Trust" height="47"></a><br>
+  <a href="#system-architecture"><img src="docs/submission/media/nav-architecture.webp" alt="Architecture" height="47"></a>
+  <a href="#privacy"><img src="docs/submission/media/nav-privacy.webp" alt="Privacy" height="47"></a>
+  <a href="#testing"><img src="docs/submission/media/nav-testing.webp" alt="Testing" height="47"></a>
+  <a href="#run-it"><img src="docs/submission/media/nav-run-it.webp" alt="Run it" height="47"></a>
 </p>
 
 <p align="center">
