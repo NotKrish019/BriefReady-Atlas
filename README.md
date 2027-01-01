@@ -330,12 +330,39 @@ Open **http://localhost:3000**.
 
 For a quick look with sample data, open **http://localhost:3000/?sample=1**.
 
+### Environment variables
+
+Set these in `.env.local`, or in your host's settings. Without a key the app runs with the rule-based review.
+
+| Name | Needed | What it is |
+|---|---|---|
+| `GROQ_API_KEY` | One of these two | A single [Groq](https://console.groq.com) key |
+| `GROQ_API_KEYS` | One of these two | Several keys separated by commas, used in turn |
+| `GROQ_CHECK_API_KEY` | No | Separate key for the check call |
+| `GROQ_READ_MODEL`, `GROQ_CHECK_MODEL` | No | Override the two models |
+
 ### Verify everything
 
 ```bash
 npm run build
 npm run typecheck && npm test && npm run lint
 ```
+
+---
+
+## Known limitations
+
+- The free AI plan has daily limits. When they run out, the rule-based review is shown and the screen says so.
+- The AI can quote only part of a sentence, and some vague wishes (such as "easy and understandable") can be marked Confirmed.
+- Written and tested for English messages.
+- One project at a time, saved only in your browser.
+- Not yet tested with a screen reader.
+
+## Roadmap
+
+1. **Measure the blind-spot idea** with 10 client and builder pairs. If fewer than 1 in 10 "Sure" answers are wrong, Safe Start becomes the main feature.
+2. **Stricter handling of vague words and short quotes**, because a confident label on a vague wish is the worst mistake this product can make.
+3. **A paid AI plan and a shared request limit**, so real clients get reliable service on suitable terms.
 
 ---
 
